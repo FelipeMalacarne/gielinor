@@ -52,13 +52,13 @@ spec:
           ports:
             - name: http
               containerPort: 9696
+          # 2026-11-29: requests no uso de 14 dias (p95 36m / 228Mi, pico de memória 290Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 75m
+              memory: 256Mi
             limits:
-              cpu: 300m
-              memory: 384Mi
+              memory: 448Mi
           startupProbe:
             httpGet:
               path: /ping

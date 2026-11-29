@@ -46,12 +46,12 @@ spec:
           env:
             - name: TZ
               value: America/Sao_Paulo
+          # 2026-11-29: requests no uso de 14 dias (p95 54m / 466Mi, pico de memória 479Mi); sem limite de CPU.
           resources:
             requests:
               cpu: 100m
               memory: 512Mi
             limits:
-              cpu: "1"
               memory: 1Gi
           startupProbe:
             httpGet:

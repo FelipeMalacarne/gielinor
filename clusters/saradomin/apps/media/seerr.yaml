@@ -41,12 +41,12 @@ spec:
           ports:
             - name: http
               containerPort: 5055
+          # 2026-11-29: requests no uso de 14 dias (p95 2m / 248Mi, pico de memória 326Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 50m
+              cpu: 10m
               memory: 256Mi
             limits:
-              cpu: 300m
               memory: 512Mi
           startupProbe:
             httpGet:

@@ -37,7 +37,6 @@ spec:
               cpu: 5m
               memory: 8Mi
             limits:
-              cpu: 25m
               memory: 32Mi
       containers:
         - name: buildarr
@@ -51,12 +50,12 @@ spec:
               value: "1001"
             - name: PGID
               value: "1001"
+          # 2026-11-29: requests no uso de 14 dias (p95 1m / 117Mi, pico de memória 157Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 25m
+              cpu: 10m
               memory: 128Mi
             limits:
-              cpu: 250m
               memory: 512Mi
           volumeMounts:
             - name: config

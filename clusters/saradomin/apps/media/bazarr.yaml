@@ -45,12 +45,12 @@ spec:
           ports:
             - name: http
               containerPort: 6767
+          # 2026-11-29: requests no uso de 14 dias (p95 3m / 234Mi, pico de memória 236Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 25m
-              memory: 128Mi
+              cpu: 10m
+              memory: 256Mi
             limits:
-              cpu: 200m
               memory: 384Mi
           startupProbe:
             httpGet:
@@ -87,12 +87,12 @@ spec:
           env:
             - name: POLL_SECONDS
               value: "300"
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 18Mi, pico de memória 20Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 5m
-              memory: 16Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
-              cpu: 50m
               memory: 64Mi
           volumeMounts:
             - name: config

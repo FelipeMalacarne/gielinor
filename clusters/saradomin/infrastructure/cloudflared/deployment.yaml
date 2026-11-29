@@ -21,12 +21,12 @@ spec:
             - run
             - --token
             - $(TUNNEL_TOKEN)
+          # 2026-11-29: requests no uso de 14 dias (p95 2m / 29Mi, pico de memória 34Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 25m
+              cpu: 10m
               memory: 32Mi
             limits:
-              cpu: 100m
               memory: 64Mi
           env:
             - name: TUNNEL_TOKEN

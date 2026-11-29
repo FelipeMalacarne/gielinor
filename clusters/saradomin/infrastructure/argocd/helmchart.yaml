@@ -61,32 +61,32 @@ spec:
                 - .
 
     controller:
+      # 2026-11-29: requests no uso de 14 dias (p95 28m / 457Mi, pico de memória 642Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 100m
-          memory: 256Mi
+          cpu: 50m
+          memory: 512Mi
         limits:
-          cpu: 500m
-          memory: 768Mi
+          memory: 1Gi
 
     server:
       service:
         type: ClusterIP
+      # 2026-11-29: requests no uso de 14 dias (p95 1m / 95Mi, pico de memória 120Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
+          cpu: 10m
+          memory: 96Mi
         limits:
-          cpu: 250m
           memory: 512Mi
 
     repoServer:
+      # 2026-11-29: requests no uso de 14 dias (p95 2m / 107Mi, pico de memória 131Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 100m
-          memory: 256Mi
+          cpu: 10m
+          memory: 128Mi
         limits:
-          cpu: 500m
           memory: 768Mi
       extraContainers:
         - name: kustomize-ksops
@@ -96,12 +96,12 @@ spec:
           env:
             - name: SOPS_AGE_KEY_FILE
               value: /home/argocd/.config/sops/age/keys.txt
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 77Mi, pico de memória 158Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 10m
+              memory: 96Mi
             limits:
-              cpu: 250m
               memory: 256Mi
           securityContext:
             runAsNonRoot: true
@@ -131,10 +131,10 @@ spec:
             secretName: argocd-ksops-age-key
 
     redis:
+      # 2026-11-29: requests no uso de 14 dias (p95 9m / 7Mi, pico de memória 28Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 25m
-          memory: 64Mi
+          cpu: 20m
+          memory: 16Mi
         limits:
-          cpu: 100m
           memory: 128Mi

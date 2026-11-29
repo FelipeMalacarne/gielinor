@@ -55,12 +55,12 @@ spec:
       wal_compression: "on"
       log_min_duration_statement: "1000"
 
+  # 2026-11-29: requests no uso de 14 dias (p95 38m / 294Mi, pico de memória 378Mi); sem limite de CPU.
   resources:
     requests:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 75m
+      memory: 320Mi
     limits:
-      cpu: "2"
       memory: 2Gi
 
   monitoring:

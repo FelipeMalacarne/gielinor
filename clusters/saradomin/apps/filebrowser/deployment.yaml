@@ -42,12 +42,12 @@ spec:
             - name: http
               containerPort: 80
               protocol: TCP
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 39Mi, pico de memória 92Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 10m
+              memory: 48Mi
             limits:
-              cpu: 500m
               memory: 1Gi
           livenessProbe:
             httpGet:

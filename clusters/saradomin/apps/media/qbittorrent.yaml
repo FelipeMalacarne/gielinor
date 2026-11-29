@@ -106,7 +106,6 @@ spec:
               cpu: 5m
               memory: 8Mi
             limits:
-              cpu: 25m
               memory: 32Mi
           volumeMounts:
             - name: config
@@ -137,13 +136,13 @@ spec:
               containerPort: 52457
               hostPort: 52457
               protocol: UDP
+          # 2026-11-29: requests no uso de 14 dias (p95 21m / 543Mi, pico de memória 763Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: 50m
+              memory: 640Mi
             limits:
-              cpu: 1000m
-              memory: 768Mi
+              memory: 1280Mi
           startupProbe:
             httpGet:
               path: /

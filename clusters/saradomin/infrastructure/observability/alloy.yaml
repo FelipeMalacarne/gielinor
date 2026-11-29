@@ -107,10 +107,10 @@ spec:
 
             forward_to = [loki.write.default.receiver]
           }
+      # 2026-11-29: requests no uso de 14 dias (p95 5m / 97Mi, pico de memória 117Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 50m
+          cpu: 10m
           memory: 128Mi
         limits:
-          cpu: 200m
           memory: 256Mi
