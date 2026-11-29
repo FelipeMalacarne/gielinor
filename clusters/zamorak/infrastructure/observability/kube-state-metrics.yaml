@@ -15,10 +15,10 @@ spec:
     replicas: 1
     updateStrategy: Recreate
     prometheusScrape: false
+    # 2026-11-29: requests no uso de 14 dias (p95 1m, 29Mi); sem limite de CPU.
     resources:
       requests:
         cpu: 10m
-        memory: 64Mi
+        memory: 48Mi
       limits:
-        cpu: 200m
         memory: 192Mi

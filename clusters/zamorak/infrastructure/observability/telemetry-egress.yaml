@@ -5,13 +5,13 @@ metadata:
 spec:
   statefulSet:
     pod:
+      # 2026-11-29: requests no uso de 14 dias (p95 12m, 38Mi); sem limite de CPU.
       tailscaleContainer:
         resources:
           requests:
-            cpu: 10m
-            memory: 64Mi
+            cpu: 20m
+            memory: 48Mi
           limits:
-            cpu: 500m
             memory: 192Mi
       tailscaleInitContainer:
         resources:
@@ -19,7 +19,6 @@ spec:
             cpu: 10m
             memory: 16Mi
           limits:
-            cpu: 100m
             memory: 64Mi
 ---
 apiVersion: v1

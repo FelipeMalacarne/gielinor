@@ -30,12 +30,12 @@ spec:
               requests:
                 storage: 5Gi
     configReloader:
+      # 2026-11-29: requests no uso de 14 dias (p95 0m, 10Mi); sem limite de CPU.
       resources:
         requests:
           cpu: 10m
-          memory: 32Mi
+          memory: 16Mi
         limits:
-          cpu: 100m
           memory: 64Mi
     alloy:
       enableReporting: false
@@ -46,13 +46,13 @@ spec:
         extra:
           - name: data
             mountPath: /var/lib/alloy
+      # 2026-11-29: requests no uso de 14 dias (p95 36m, 470Mi; pico 495Mi, rente ao limite antigo de 512Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 50m
-          memory: 256Mi
+          cpu: 75m
+          memory: 640Mi
         limits:
-          cpu: 500m
-          memory: 512Mi
+          memory: 768Mi
       configMap:
         content: |-
           logging {

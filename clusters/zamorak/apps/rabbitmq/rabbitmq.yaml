@@ -9,11 +9,11 @@ spec:
   persistence:
     storageClassName: local-path
     storage: 10Gi
+  # 2026-11-29: requests no uso de 14 dias (p95 2m, 84Mi); sem limite de CPU. O limite de
+  # memória fica em 1 GiB porque o operador calcula dele o high watermark do RabbitMQ.
   resources:
     requests:
-      # 2 vCPU no nó: reserva mínima; o limite segue o mesmo (ver limits abaixo).
-      cpu: 100m
-      memory: 1Gi
+      cpu: 10m
+      memory: 128Mi
     limits:
-      cpu: 500m
       memory: 1Gi

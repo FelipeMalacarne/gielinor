@@ -61,8 +61,10 @@ spec:
       # com 512 MB de shared_buffers e 4 GiB de limite, num nó de 12 GB com ~8 livres.
       # shared_buffers num quarto do limite; effective_cache_size com o resto do pod
       # (o cache de disco do kernel conta no limite do cgroup).
-      shared_buffers: "1536MB"
-      effective_cache_size: "5GB"
+      # 2026-11-29: com 6 GiB o pod vivia no limite (5,4 GiB de cache de disco) e o hit
+      # seguia em 93%; subiu para 7 GiB, o teto do nó (ver resources abaixo).
+      shared_buffers: "1792MB"
+      effective_cache_size: "6GB"
       maintenance_work_mem: "128MB"
       # Planejador (2026-11-10, adendo da ADR-028 do mapa): disco local SSD, então
       # leitura aleatória custa quase o mesmo que a sequencial; work_mem maior tira
@@ -89,14 +91,18 @@ spec:
       auto_explain.log_buffers: "on"
       auto_explain.log_timing: "off"
 
+  # O banco do mapa é o principal do nó. Memória com request igual ao limite: o cache de
+  # disco enche o pod até o limite, e um pod acima do request é o primeiro despejado
+  # quando falta memória no nó. 7 GiB é o teto (2026-11-29, 14 dias): o resto do nó,
+  # pods, k3s e sistema, chega a ~4,3 GiB que o kernel não devolve, de 11,65 GiB.
+  # Sem limite de CPU: o request garante a fatia do Postgres quando a CPU disputa, e
+  # fora disso os picos (até 656m) usam os 2 núcleos sem throttling.
   resources:
     requests:
       cpu: 500m
-      # O request cobre o shared_buffers, que é memória do pod desde que o Postgres sobe.
-      memory: 2Gi
+      memory: 7Gi
     limits:
-      cpu: "2"
-      memory: 6Gi
+      memory: 7Gi
 
   monitoring:
     enablePodMonitor: false

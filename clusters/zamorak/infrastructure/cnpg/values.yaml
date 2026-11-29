@@ -6,12 +6,12 @@ config:
 
 replicaCount: 1
 
+# 2026-11-29: requests no uso de 14 dias (p95 2m, 69Mi); sem limite de CPU.
 resources:
   requests:
-    cpu: 50m
-    memory: 128Mi
+    cpu: 10m
+    memory: 96Mi
   limits:
-    cpu: 500m
     memory: 512Mi
 
 monitoring:
