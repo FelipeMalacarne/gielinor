@@ -1,0 +1,1433 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apps-pessoais-dashboard
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  apps-pessoais.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "enable": true,
+            "expr": "changes(kube_deployment_status_observed_generation{deployment=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n\"}[2m]) > 0",
+            "iconColor": "blue",
+            "name": "Deploys",
+            "step": "1m",
+            "textFormat": "{{cluster}}/{{deployment}}",
+            "titleFormat": "Deploy"
+          }
+        ]
+      },
+      "description": "Lastro, Zitadel e Mesa/n8n (saradomin) e Vaultwarden (zamorak): disponibilidade, pedidos, erros, autenticação e recursos.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 100,
+          "panels": [],
+          "title": "Resumo",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red"
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 10,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "orientation": "vertical",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name"
+          },
+          "targets": [
+            {
+              "expr": "max by (deployment) (kube_deployment_status_replicas_available{deployment=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n\"})",
+              "instant": true,
+              "legendFormat": "{{deployment}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Réplicas disponíveis",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Tempo desde o último Job lastro-sync que terminou com sucesso.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 25200
+                  },
+                  {
+                    "color": "red",
+                    "value": 46800
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 10,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "time() - max(kube_cronjob_status_last_successful_time{namespace=\"lastro\",cronjob=\"lastro-sync\"})",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Último sync do Lastro",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Respostas 5xx no Traefik do zamorak no período.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 14,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "round(sum(increase(traefik_service_requests_total{cluster=\"zamorak\",service=\"security-vaultwarden-80@kubernetes\",code=~\"5..\"}[$__range])) or vector(0))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Vaultwarden 5xx",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Linhas \"request error\" do Zitadel no período (cliente OIDC ou senha inválida, por exemplo).",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 10
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 17,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(count_over_time({cluster=\"saradomin\",namespace=\"security\",container=\"zitadel\"} |= \"request error\" [$__range])) or vector(0)",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Zitadel: erros de autenticação",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Respostas 5xx do Traefik do saradomin para Lastro, Zitadel, Mesa e n8n no período (pelo access log).",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 20
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(count_over_time({cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |~ \"lastro-lastro|security-zitadel|databases-mesa|automation-n8n\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | status=~\"5..\" [$__range])) or vector(0)",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "5xx no saradomin",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 101,
+          "panels": [],
+          "title": "Lastro (saradomin)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Access log do Traefik do saradomin, roteador do lastro.ftm.dev.br.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 6
+          },
+          "id": 6,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (status) (count_over_time({cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |= \"lastro-lastro\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"lastro-.*\" [$__interval]))",
+              "legendFormat": "{{status}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos por status",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Sem /mcp: as sessões MCP ficam abertas por minutos e distorceriam os percentis.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "spanNulls": true
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 6
+          },
+          "id": 7,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max(quantile_over_time(0.5, {cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |= \"lastro-lastro\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"lastro-.*\" and path!=\"/mcp\" | unwrap dur | __error__=\"\" [$__interval]) by (router))",
+              "legendFormat": "p50",
+              "refId": "A"
+            },
+            {
+              "expr": "max(quantile_over_time(0.95, {cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |= \"lastro-lastro\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"lastro-.*\" and path!=\"/mcp\" | unwrap dur | __error__=\"\" [$__interval]) by (router))",
+              "legendFormat": "p95",
+              "refId": "B"
+            }
+          ],
+          "title": "Latência",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Mensagens WARN/ERROR dos Jobs lastro-sync (falhas do Pluggy aparecem aqui).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 6
+          },
+          "id": 8,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (level, msg) (count_over_time({cluster=\"saradomin\",namespace=\"lastro\",container=\"sync\",level=~\"WARN|ERROR|error\"} | json msg=\"msg\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{level}} {{msg}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Sync do Open Finance: avisos e erros",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Jobs lastro-sync que ainda existem no cluster. Falhas contam tentativas (pods) que falharam.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "falhas"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green"
+                        },
+                        {
+                          "color": "red",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 14
+          },
+          "id": 9,
+          "options": {
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "expr": "max by (job_name) (kube_job_status_succeeded{namespace=\"lastro\",job_name=~\"lastro-sync-.*\"})",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            },
+            {
+              "expr": "max by (job_name) (kube_job_status_failed{namespace=\"lastro\",job_name=~\"lastro-sync-.*\"})",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "B"
+            }
+          ],
+          "title": "Jobs de sync recentes",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "sucesso",
+                  "Value #B": "falhas",
+                  "job_name": "Job"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Job"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 16,
+            "x": 8,
+            "y": 14
+          },
+          "id": 10,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"saradomin\",namespace=\"lastro\",level=~\"WARN|ERROR|error|warn\"}",
+              "refId": "A"
+            }
+          ],
+          "title": "Lastro: avisos e erros",
+          "type": "logs"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "id": 102,
+          "panels": [],
+          "title": "Zitadel (saradomin)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Access log do Traefik do saradomin: API do Zitadel e a UI de login (zitadel-login).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 23
+          },
+          "id": 11,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (app, status) (count_over_time({cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |= \"security-zitadel\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"security-zitadel.*\" | label_format app=`{{ if hasPrefix \"security-zitadel-login\" .router }}login{{ else }}api{{ end }}` [$__interval]))",
+              "legendFormat": "{{app}} {{status}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos por status",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "request error: o Zitadel recusou um pedido OIDC (segredo ou senha errados). Chamada recusada: resposta de API com código diferente de OK. Token inválido: token de acesso que não pôde ser verificado.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 23
+          },
+          "id": 12,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(count_over_time({cluster=\"saradomin\",namespace=\"security\",container=\"zitadel\"} |= \"request error\" [$__interval]))",
+              "legendFormat": "request error",
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (service, code) (count_over_time({cluster=\"saradomin\",namespace=\"security\",container=\"zitadel\"} |= \"request served\" | logfmt code, service | __error__=\"\" | code!=\"\" and code!=\"code_0\" [$__interval]))",
+              "legendFormat": "chamada recusada {{service}} {{code}}",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(count_over_time({cluster=\"saradomin\",namespace=\"security\",container=\"zitadel\"} |= \"authz: verify access token\" [$__interval]))",
+              "legendFormat": "token inválido",
+              "refId": "C"
+            }
+          ],
+          "title": "Falhas de autenticação",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "spanNulls": true
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 23
+          },
+          "id": 13,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (app) (quantile_over_time(0.95, {cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |= \"security-zitadel\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"security-zitadel.*\" | label_format app=`{{ if hasPrefix \"security-zitadel-login\" .router }}login{{ else }}api{{ end }}` | unwrap dur | __error__=\"\" [$__interval]) by (app))",
+              "legendFormat": "{{app}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Latência p95",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 10,
+            "x": 0,
+            "y": 31
+          },
+          "id": 14,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (msg) (count_over_time({cluster=\"saradomin\",namespace=\"security\",container=\"zitadel\",level=~\"ERROR|error|WARN|warning\"} | logfmt msg | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{msg}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Erros e avisos por mensagem",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 14,
+            "x": 10,
+            "y": 31
+          },
+          "id": 15,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"saradomin\",namespace=\"security\",container=~\"zitadel|zitadel-login\",level=~\"ERROR|error|WARN|warn|warning\"}",
+              "refId": "A"
+            }
+          ],
+          "title": "Zitadel: erros e avisos",
+          "type": "logs"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 39
+          },
+          "id": 103,
+          "panels": [],
+          "title": "Vaultwarden (zamorak)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "unit": "reqps"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 40
+          },
+          "id": 16,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (code) (rate(traefik_service_requests_total{cluster=\"zamorak\",service=\"security-vaultwarden-80@kubernetes\"}[$__rate_interval]))",
+              "legendFormat": "{{code}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos/s por código",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Estimada do histograma do Traefik (faixas largas): bom para tendência e picos.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 40
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.5, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"security-vaultwarden-80@kubernetes\"}[$__rate_interval])))",
+              "legendFormat": "p50",
+              "refId": "A"
+            },
+            {
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"security-vaultwarden-80@kubernetes\"}[$__rate_interval])))",
+              "legendFormat": "p95",
+              "refId": "B"
+            }
+          ],
+          "title": "Latência no Traefik",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Início da mensagem (até 45 caracteres). \"Can't connect to database\" aparece quando o Postgres do zamorak reinicia.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 40
+          },
+          "id": 18,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (level, m) (count_over_time({cluster=\"zamorak\",namespace=\"security\",container=\"vaultwarden\",level=~\"FATAL|ERROR|WARN\"} != \"Parameter guard\" | regexp `^\\[[^\\]]+\\]\\[[^\\]]+\\]\\[[A-Z]+\\] (?P<m>.{0,45})` | label_format m=`{{ if .m }}{{ .m }}{{ else }}(continuação de erro de várias linhas){{ end }}` [$__interval]))",
+              "legendFormat": "{{level}} {{m}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Erros e avisos por mensagem",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Sem as linhas com access_token na URL e sem o ruído de \"Parameter guard\".",
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 48
+          },
+          "id": 19,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"security\",container=\"vaultwarden\",level=~\"FATAL|ERROR|WARN\"} != \"access_token=\" != \"Parameter guard\"",
+              "refId": "A"
+            }
+          ],
+          "title": "Vaultwarden: erros e avisos",
+          "type": "logs"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 56
+          },
+          "id": 104,
+          "panels": [],
+          "title": "Mesa e n8n (saradomin)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Access log do Traefik do saradomin. 502 no Mesa: o pod não respondeu (reinício ou conexão com o banco).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": ".*5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 57
+          },
+          "id": 20,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (app, status) (count_over_time({cluster=\"saradomin\",namespace=\"networking\",container=\"traefik\"} |~ \"databases-mesa|automation-n8n\" | pattern `<_> - <_> [<_>] \"<method> <path> <_>\" <status> <_> \"<_>\" \"<_>\" <_> \"<router>\" \"<_>\" <dur>ms` | router=~\"databases-mesa.*|automation-n8n.*\" | label_format app=`{{ if hasPrefix \"databases-mesa\" .router }}mesa{{ else }}n8n{{ end }}` [$__interval]))",
+              "legendFormat": "{{app}} {{status}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos por status",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 57
+          },
+          "id": 21,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"saradomin\",container=~\"mesa|n8n|task-runners\",level=~\"(?i)(error|warn|warning|fatal)\"}",
+              "refId": "A"
+            }
+          ],
+          "title": "Mesa e n8n: erros e avisos",
+          "type": "logs"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 65
+          },
+          "id": 105,
+          "panels": [],
+          "title": "Recursos",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Uso de CPU dividido pelo request do contêiner. Acima de 100%: usa mais do que reservou.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent"
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 66
+          },
+          "id": 22,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (cluster, container) (rate(container_cpu_usage_seconds_total{metrics_path=\"/metrics/cadvisor\",namespace=~\"lastro|security|databases|automation\",container=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n|task-runners\"}[$__rate_interval])) / sum by (cluster, container) (kube_pod_container_resource_requests{resource=\"cpu\",namespace=~\"lastro|security|databases|automation\",container=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n|task-runners\"})",
+              "legendFormat": "{{cluster}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU em relação ao request",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Working set dividido pelo request de memória.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "transparent"
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 66
+          },
+          "id": 23,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (cluster, container) (container_memory_working_set_bytes{metrics_path=\"/metrics/cadvisor\",namespace=~\"lastro|security|databases|automation\",container=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n|task-runners\"}) / sum by (cluster, container) (kube_pod_container_resource_requests{resource=\"memory\",namespace=~\"lastro|security|databases|automation\",container=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n|task-runners\"})",
+              "legendFormat": "{{cluster}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Memória em relação ao request",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 66
+          },
+          "id": 24,
+          "interval": "15m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "round(sum by (cluster, container) (increase(kube_pod_container_status_restarts_total{namespace=~\"lastro|security|databases|automation\",container=~\"lastro|zitadel|zitadel-login|vaultwarden|mesa|n8n|task-runners\"}[$__interval]))) > 0",
+              "legendFormat": "{{cluster}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Reinícios de contêiner",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 42,
+      "tags": [
+        "apps"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Apps pessoais",
+      "uid": "apps-pessoais",
+      "weekStart": ""
+    }

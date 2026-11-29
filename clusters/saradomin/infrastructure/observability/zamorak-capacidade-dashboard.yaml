@@ -1,0 +1,2168 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: zamorak-capacidade-dashboard
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  zamorak-capacidade.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "VM da Oracle (2 vCPU, 12 GB, 200 GB): quanto os pods reservam, quanto usam de fato e quanto sobra.",
+      "editable": true,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [
+        {
+          "icon": "dashboard",
+          "keepTime": true,
+          "title": "Mapa do Acerto",
+          "type": "link",
+          "url": "/d/mapa-do-acerto"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 100,
+          "panels": [],
+          "title": "Resumo",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Soma dos requests de CPU dos pods em execução sobre o alocável do nó (1,8 core). É o que limita o agendamento de pods novos.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1)) / sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"cpu\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU reservada (requests)",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Soma dos requests de memória dos pods em execução sobre o alocável do nó.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1)) / sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"memory\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Memória reservada (requests)",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "1 - avg(rate(node_cpu_seconds_total{cluster=\"zamorak\",mode=\"idle\"}[5m]))",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU em uso no nó",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "1 − MemAvailable / MemTotal.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "1 - sum(node_memory_MemAvailable_bytes{cluster=\"zamorak\"}) / sum(node_memory_MemTotal_bytes{cluster=\"zamorak\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Memória em uso no nó",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "1 - sum(node_filesystem_avail_bytes{cluster=\"zamorak\",mountpoint=\"/\"}) / sum(node_filesystem_size_bytes{cluster=\"zamorak\",mountpoint=\"/\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Disco / usado",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Limite do nó: 110 pods.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "max": 110,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 77
+                  },
+                  {
+                    "color": "red",
+                    "value": 94
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 5,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "count(max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=\"Running\"}) == 1)",
+              "refId": "A"
+            }
+          ],
+          "title": "Pods rodando",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Alocável menos o que os pods em execução já reservam. Um pod novo só é agendado se o request couber aqui.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 2,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.1
+                  },
+                  {
+                    "color": "green",
+                    "value": 0.3
+                  }
+                ]
+              },
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 6,
+            "x": 0,
+            "y": 6
+          },
+          "id": 7,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"cpu\"}) - sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU livre para requests",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Alocável menos o que os pods em execução já reservam.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 536870912
+                  },
+                  {
+                    "color": "green",
+                    "value": 1610612736
+                  }
+                ]
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 6,
+            "x": 6,
+            "y": 6
+          },
+          "id": 8,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"memory\"}) - sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "refId": "A"
+            }
+          ],
+          "title": "Memória livre para requests",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 21474836480
+                  },
+                  {
+                    "color": "green",
+                    "value": 42949672960
+                  }
+                ]
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 6,
+            "x": 12,
+            "y": 6
+          },
+          "id": 9,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(node_filesystem_avail_bytes{cluster=\"zamorak\",mountpoint=\"/\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Disco livre em /",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Quanto o espaço livre em / caiu nas últimas 24h (negativo = liberou espaço).",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 3,
+            "w": 6,
+            "x": 18,
+            "y": 6
+          },
+          "id": 10,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "-sum(delta(node_filesystem_avail_bytes{cluster=\"zamorak\",mountpoint=\"/\"}[24h]))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Disco consumido em 24h",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 9
+          },
+          "id": 101,
+          "panels": [],
+          "title": "Reservado e usado por namespace",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Uso: média dos últimos 5 minutos. Request muito acima do uso é reserva ociosa que impede outros pods de entrar.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "fillOpacity": 80
+              },
+              "decimals": 2,
+              "unit": "cores"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "request"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "uso"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 10
+          },
+          "id": 11,
+          "options": {
+            "barWidth": 0.8,
+            "groupWidth": 0.7,
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "orientation": "horizontal",
+            "showValue": "auto",
+            "stacking": "none",
+            "tooltip": {
+              "mode": "multi"
+            },
+            "xField": "namespace"
+          },
+          "targets": [
+            {
+              "expr": "sum by (namespace) (kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (namespace) (rate(container_cpu_usage_seconds_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[5m]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "B"
+            }
+          ],
+          "title": "CPU por namespace: request e uso",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "request",
+                  "Value #B": "uso"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "request"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "barchart"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Uso: working set atual.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "fillOpacity": 80
+              },
+              "decimals": 1,
+              "unit": "bytes"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "request"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "uso"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 10
+          },
+          "id": 12,
+          "options": {
+            "barWidth": 0.8,
+            "groupWidth": 0.7,
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "orientation": "horizontal",
+            "showValue": "auto",
+            "stacking": "none",
+            "tooltip": {
+              "mode": "multi"
+            },
+            "xField": "namespace"
+          },
+          "targets": [
+            {
+              "expr": "sum by (namespace) (kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (namespace) (container_memory_working_set_bytes{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"})",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "B"
+            }
+          ],
+          "title": "Memória por namespace: request e uso",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value #A": "request",
+                  "Value #B": "uso"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "request"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "barchart"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 19
+          },
+          "id": 102,
+          "panels": [],
+          "title": "Quem consome",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 20
+          },
+          "id": 13,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Mean",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(10, sum by (namespace, container) (rate(container_cpu_usage_seconds_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[$__rate_interval])))",
+              "legendFormat": "{{namespace}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Top 10 contêineres por CPU",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 20
+          },
+          "id": 14,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Mean",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "topk(10, sum by (namespace, container) (container_memory_working_set_bytes{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}))",
+              "legendFormat": "{{namespace}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Top 10 contêineres por memória (working set)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Pods em execução. Uso de CPU: média de 5 minutos; memória: working set atual. Células vazias = sem request ou limite definido.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "auto",
+                "filterable": true
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "CPU .*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "cores"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 3
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "Mem .*"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "bytes"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Mem uso"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-GrYlRd"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CPU uso"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "continuous-GrYlRd"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 24,
+            "x": 0,
+            "y": 29
+          },
+          "id": 15,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "fields": [
+                "CPU request",
+                "CPU limite",
+                "CPU uso",
+                "Mem request",
+                "Mem limite",
+                "Mem uso"
+              ],
+              "reducer": [
+                "sum"
+              ],
+              "show": true
+            },
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "expr": "sum by (namespace, pod, container) (kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (namespace, pod, container) (kube_pod_container_resource_limits{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "B"
+            },
+            {
+              "expr": "sum by (namespace, pod, container) (rate(container_cpu_usage_seconds_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[5m]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "C"
+            },
+            {
+              "expr": "sum by (namespace, pod, container) (kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "D"
+            },
+            {
+              "expr": "sum by (namespace, pod, container) (kube_pod_container_resource_limits{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "E"
+            },
+            {
+              "expr": "sum by (namespace, pod, container) (container_memory_working_set_bytes{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"})",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "F"
+            }
+          ],
+          "title": "Requests e limites por contêiner",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "Value #A": 3,
+                  "Value #B": 4,
+                  "Value #C": 5,
+                  "Value #D": 6,
+                  "Value #E": 7,
+                  "Value #F": 8,
+                  "container": 2,
+                  "namespace": 0,
+                  "pod": 1
+                },
+                "renameByName": {
+                  "Value #A": "CPU request",
+                  "Value #B": "CPU limite",
+                  "Value #C": "CPU uso",
+                  "Value #D": "Mem request",
+                  "Value #E": "Mem limite",
+                  "Value #F": "Mem uso",
+                  "container": "contêiner",
+                  "namespace": "namespace",
+                  "pod": "pod"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Mem request"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 40
+          },
+          "id": 103,
+          "panels": [],
+          "title": "Nó",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Empilhado: uso real. Tracejado: soma dos requests e alocável (1,8 core de 2).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 30,
+                "lineWidth": 1,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "min": 0,
+              "unit": "cores"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "mode": "none"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "mode": "none"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 41
+          },
+          "id": 16,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (mode) (rate(node_cpu_seconds_total{cluster=\"zamorak\",mode!=\"idle\"}[$__rate_interval]))",
+              "legendFormat": "{{mode}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"cpu\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "legendFormat": "requests",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"cpu\"})",
+              "legendFormat": "alocável",
+              "refId": "C"
+            }
+          ],
+          "title": "CPU do nó por modo",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Acima do número de núcleos, há processos esperando CPU.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 41
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max(node_load1{cluster=\"zamorak\"})",
+              "legendFormat": "1 min",
+              "refId": "A"
+            },
+            {
+              "expr": "max(node_load5{cluster=\"zamorak\"})",
+              "legendFormat": "5 min",
+              "refId": "B"
+            },
+            {
+              "expr": "max(node_load15{cluster=\"zamorak\"})",
+              "legendFormat": "15 min",
+              "refId": "C"
+            },
+            {
+              "expr": "count(node_cpu_seconds_total{cluster=\"zamorak\",mode=\"idle\"})",
+              "legendFormat": "núcleos",
+              "refId": "D"
+            }
+          ],
+          "title": "Load",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Em uso = MemTotal − MemAvailable. Tracejado: soma dos requests e alocável para pods.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "bytes"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 41
+          },
+          "id": 18,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(node_memory_MemTotal_bytes{cluster=\"zamorak\"}) - sum(node_memory_MemAvailable_bytes{cluster=\"zamorak\"})",
+              "legendFormat": "em uso",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(kube_pod_container_resource_requests{cluster=\"zamorak\",resource=\"memory\"} * on (namespace, pod) group_left() (max by (namespace, pod) (kube_pod_status_phase{cluster=\"zamorak\",phase=~\"Running|Pending\"}) == 1))",
+              "legendFormat": "requests",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(kube_node_status_allocatable{cluster=\"zamorak\",resource=\"memory\"})",
+              "legendFormat": "alocável",
+              "refId": "C"
+            },
+            {
+              "expr": "sum(node_memory_SwapTotal_bytes{cluster=\"zamorak\"}) - sum(node_memory_SwapFree_bytes{cluster=\"zamorak\"})",
+              "legendFormat": "swap em uso",
+              "refId": "D"
+            }
+          ],
+          "title": "Memória do nó",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Fração do tempo em que alguma tarefa esperou por CPU, memória ou disco. Valores sustentados acima de 10% indicam saturação.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 49
+          },
+          "id": 19,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(node_pressure_cpu_waiting_seconds_total{cluster=\"zamorak\"}[$__rate_interval]))",
+              "legendFormat": "CPU esperando",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(node_pressure_memory_waiting_seconds_total{cluster=\"zamorak\"}[$__rate_interval]))",
+              "legendFormat": "memória esperando",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(rate(node_pressure_io_waiting_seconds_total{cluster=\"zamorak\"}[$__rate_interval]))",
+              "legendFormat": "IO esperando",
+              "refId": "C"
+            }
+          ],
+          "title": "Pressão (PSI)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "thresholdsStyle": {
+                  "mode": "dashed"
+                }
+              },
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 49
+          },
+          "id": 20,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "1 - max by (mountpoint) (node_filesystem_avail_bytes{cluster=\"zamorak\",fstype=~\"ext4|xfs|vfat|btrfs\"}) / max by (mountpoint) (node_filesystem_size_bytes{cluster=\"zamorak\",fstype=~\"ext4|xfs|vfat|btrfs\"})",
+              "legendFormat": "{{mountpoint}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Disco usado por ponto de montagem",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "Bps"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "max",
+                    "value": 1
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 49
+          },
+          "id": 21,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(node_disk_read_bytes_total{cluster=\"zamorak\",device=\"sda\"}[$__rate_interval]))",
+              "legendFormat": "leitura",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(node_disk_written_bytes_total{cluster=\"zamorak\",device=\"sda\"}[$__rate_interval]))",
+              "legendFormat": "escrita",
+              "refId": "B"
+            },
+            {
+              "expr": "sum(rate(node_disk_io_time_seconds_total{cluster=\"zamorak\",device=\"sda\"}[$__rate_interval]))",
+              "legendFormat": "ocupação",
+              "refId": "C"
+            }
+          ],
+          "title": "IO do disco (sda)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "Bps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 57
+          },
+          "id": 22,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(node_network_receive_bytes_total{cluster=\"zamorak\",device=\"enp0s6\"}[$__rate_interval]))",
+              "legendFormat": "recebido",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(node_network_transmit_bytes_total{cluster=\"zamorak\",device=\"enp0s6\"}[$__rate_interval]))",
+              "legendFormat": "enviado",
+              "refId": "B"
+            }
+          ],
+          "title": "Rede (enp0s6)",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 65
+          },
+          "id": 104,
+          "panels": [],
+          "title": "Limites e reinícios",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Fração dos períodos em que o contêiner bateu no limite de CPU. Só aparecem contêineres com limite de CPU.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "max": 1,
+              "min": 0,
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 66
+          },
+          "id": 23,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (namespace, container) (rate(container_cpu_cfs_throttled_periods_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[$__rate_interval])) / sum by (namespace, container) (rate(container_cpu_cfs_periods_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[$__rate_interval]))",
+              "legendFormat": "{{namespace}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Throttling de CPU",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 66
+          },
+          "id": 24,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "round(sum by (namespace, container) (increase(kube_pod_container_status_restarts_total{cluster=\"zamorak\"}[$__interval]))) > 0",
+              "legendFormat": "reinício {{namespace}}/{{container}}",
+              "refId": "A"
+            },
+            {
+              "expr": "round(sum by (namespace, container) (increase(container_oom_events_total{cluster=\"zamorak\",metrics_path=\"/metrics/cadvisor\",container!=\"\"}[$__interval]))) > 0",
+              "legendFormat": "OOM {{namespace}}/{{container}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Reinícios e OOM",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Motivo da última vez que cada contêiner terminou (OOMKilled, Error, Completed...). Unknown costuma ser reinício do nó.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "motivo"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "Error": {
+                            "color": "orange",
+                            "index": 1
+                          },
+                          "OOMKilled": {
+                            "color": "red",
+                            "index": 0
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 66
+          },
+          "id": 25,
+          "options": {
+            "cellHeight": "sm",
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "expr": "max by (namespace, container, reason) (kube_pod_container_status_last_terminated_reason{cluster=\"zamorak\"}) == 1",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Último encerramento por contêiner",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true,
+                  "Value": true
+                },
+                "indexByName": {
+                  "container": 2,
+                  "namespace": 1,
+                  "reason": 0
+                },
+                "renameByName": {
+                  "container": "contêiner",
+                  "reason": "motivo"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "motivo"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Tamanho pedido por PVC. Todos usam local-path: ficam no mesmo disco do nó e o tamanho não é um limite real; o kubelet informa o uso do disco inteiro, então não dá para medir o uso de cada PVC. Use \"Disco / usado\" para a folga real.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 74
+          },
+          "id": 26,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "fields": [
+                "tamanho pedido"
+              ],
+              "reducer": [
+                "sum"
+              ],
+              "show": true
+            },
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "expr": "max by (namespace, persistentvolumeclaim) (kube_persistentvolumeclaim_resource_requests_storage_bytes{cluster=\"zamorak\"})",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Volumes (PVCs)",
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "renameByName": {
+                  "Value": "tamanho pedido",
+                  "persistentvolumeclaim": "PVC"
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "tamanho pedido"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Tracejado: projeção linear para daqui a 30 dias com base nas últimas 24h.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              },
+              "min": 0,
+              "unit": "bytes"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 74
+          },
+          "id": 27,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(node_filesystem_avail_bytes{cluster=\"zamorak\",mountpoint=\"/\"})",
+              "legendFormat": "livre agora",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(predict_linear(node_filesystem_avail_bytes{cluster=\"zamorak\",mountpoint=\"/\"}[24h], 30 * 86400))",
+              "legendFormat": "projeção em 30 dias",
+              "refId": "B"
+            }
+          ],
+          "title": "Espaço livre em / (tendência)",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 39,
+      "tags": [
+        "zamorak",
+        "capacidade"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timezone": "browser",
+      "title": "Capacidade do zamorak",
+      "uid": "zamorak-capacidade"
+    }

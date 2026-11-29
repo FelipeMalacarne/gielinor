@@ -1,0 +1,2121 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mapa-do-acerto-dashboard
+  namespace: observability
+  labels:
+    grafana_dashboard: "1"
+data:
+  mapa-do-acerto.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          },
+          {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "enable": true,
+            "expr": "changes(kube_deployment_status_observed_generation{cluster=\"zamorak\",namespace=\"mapa\"}[2m]) > 0",
+            "iconColor": "blue",
+            "name": "Deploys",
+            "step": "1m",
+            "textFormat": "{{deployment}}",
+            "titleFormat": "Deploy"
+          },
+          {
+            "datasource": {
+              "type": "loki",
+              "uid": "loki"
+            },
+            "enable": true,
+            "expr": "{cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"database system is ready to accept connections\"",
+            "iconColor": "orange",
+            "name": "Postgres reiniciou",
+            "titleFormat": "Postgres pronto para conexões"
+          }
+        ]
+      },
+      "description": "Produção do mapa-do-acerto no zamorak: borda (túnel Cloudflare), Traefik, API, worker, Postgres e recursos.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [
+        {
+          "icon": "cloud",
+          "keepTime": true,
+          "title": "Túnel Cloudflare (zamorak)",
+          "type": "link",
+          "url": "/d/cloudflared-zamorak"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 100,
+          "panels": [],
+          "title": "Resumo",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Média no período, medida no Traefik.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 2,
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "mean"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval]))",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos/s",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Fração de respostas 5xx no período, no Traefik.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 3,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.001
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.01
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "(sum(increase(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\",code=~\"5..\"}[$__range])) or vector(0)) / sum(increase(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__range]))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Erros 5xx",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Quantidade no período. 499 = o cliente (a borda) desistiu antes da resposta.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 50
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "round(sum(increase(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\",code=~\"499|5..\"}[$__range])) or vector(0))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos perdidos (499 + 5xx)",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "p95 no período, medido no Traefik (inclui a API e o banco).",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 3,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.3
+                  },
+                  {
+                    "color": "red",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 3,
+            "x": 12,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__range])))",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Latência p95",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red"
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 5,
+            "x": 15,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name"
+          },
+          "targets": [
+            {
+              "expr": "kube_deployment_status_replicas_available{cluster=\"zamorak\",namespace=\"mapa\"}",
+              "instant": true,
+              "legendFormat": "{{deployment}}",
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Réplicas disponíveis",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Conexões HA do cloudflared com a borda. Normal: 4 por pod, 8 no total.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 4
+                  },
+                  {
+                    "color": "green",
+                    "value": 8
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "colorMode": "background",
+            "graphMode": "area",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "expr": "sum(cloudflared_tunnel_ha_connections{cluster=\"zamorak\",namespace=\"networking\"})",
+              "refId": "A"
+            }
+          ],
+          "title": "Conexões do túnel",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 101,
+          "panels": [],
+          "title": "Tráfego no Traefik",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "lineWidth": 1,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "id": 7,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (code) (rate(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval]))",
+              "legendFormat": "{{code}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos/s por código",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Percentis estimados do histograma do Traefik, que tem faixas largas (0,1 s, 0,3 s, 1,2 s, 5 s): servem para ver tendência e picos. Para o tempo exato por rota, use o painel p95 por rota, que vem dos logs da API.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "id": 8,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.50, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval])))",
+              "legendFormat": "p50",
+              "refId": "A"
+            },
+            {
+              "expr": "histogram_quantile(0.95, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval])))",
+              "legendFormat": "p95",
+              "refId": "B"
+            },
+            {
+              "expr": "histogram_quantile(0.99, sum by (le) (rate(traefik_service_request_duration_seconds_bucket{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval])))",
+              "legendFormat": "p99",
+              "refId": "C"
+            }
+          ],
+          "title": "Latência no Traefik",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Por janela. 499: a borda fechou a conexão antes da resposta; 503: o Service da API não tinha endpoint pronto.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "lineWidth": 1,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "499"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 14
+          },
+          "id": 9,
+          "interval": "1m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (code) (increase(traefik_service_requests_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\",code!~\"2..|3..\"}[$__interval])) > 0",
+              "legendFormat": "{{code}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Respostas fora de 2xx",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1
+              },
+              "unit": "Bps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 14
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum(rate(traefik_service_responses_bytes_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval]))",
+              "legendFormat": "respostas",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(rate(traefik_service_requests_bytes_total{cluster=\"zamorak\",service=\"mapa-mapa-api-80@kubernetes\"}[$__rate_interval]))",
+              "legendFormat": "pedidos",
+              "refId": "B"
+            }
+          ],
+          "title": "Bytes por segundo",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "id": 102,
+          "panels": [],
+          "title": "API (logs do mapa-api)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Contados nos logs http_request do mapa-api, sem as sondas.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 1,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 23
+          },
+          "id": 11,
+          "interval": "1m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (route) (count_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{route}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Pedidos por rota (por minuto)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "duration_ms dos logs do mapa-api: tempo dentro do processo, sem rede.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1,
+                "spanNulls": true
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 23
+          },
+          "id": 12,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Max",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)\" | unwrap duration_ms | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{route}}",
+              "refId": "A"
+            }
+          ],
+          "title": "p95 por rota",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 200
+                  },
+                  {
+                    "color": "red",
+                    "value": 1000
+                  }
+                ]
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 8,
+            "x": 0,
+            "y": 32
+          },
+          "id": 13,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "expr": "topk(10, max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)\" | unwrap duration_ms | __error__=\"\" [$__range])))",
+              "legendFormat": "{{route}}",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Rotas mais lentas (p95 no período)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "fixedColor": "orange",
+                "mode": "fixed"
+              },
+              "decimals": 0,
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 8,
+            "x": 8,
+            "y": 32
+          },
+          "id": 14,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "expr": "topk(10, sum by (route, status) (count_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", status=\"status\" | event=\"http_request\" and status >= 400 | __error__=\"\" [$__range])))",
+              "legendFormat": "{{route}} {{status}}",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Rotas com mais erros (≥ 400 no período)",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 8,
+            "x": 16,
+            "y": 32
+          },
+          "id": 15,
+          "interval": "1m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (status) (count_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", status=\"status\" | event=\"http_request\" and status >= 400 | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{status}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Respostas ≥ 400 da API por status",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 41
+          },
+          "id": 103,
+          "panels": [],
+          "title": "Túnel Cloudflare (cloudflared)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineInterpolation": "stepAfter"
+              },
+              "decimals": 0,
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 42
+          },
+          "id": 16,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (pod) (cloudflared_tunnel_ha_connections{cluster=\"zamorak\",namespace=\"networking\"})",
+              "legendFormat": "{{pod}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Conexões HA por pod",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 9,
+            "x": 6,
+            "y": 42
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (status_code) (rate(cloudflared_tunnel_response_by_code{cluster=\"zamorak\",namespace=\"networking\"}[$__rate_interval]))",
+              "legendFormat": "{{status_code}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Respostas pelo túnel por código",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "request_errors: pedidos que o cloudflared não entregou à origem. streams_errors: falha ao abrir stream para a origem.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 9,
+            "x": 15,
+            "y": 42
+          },
+          "id": 18,
+          "interval": "1m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (pod) (increase(cloudflared_tunnel_request_errors{cluster=\"zamorak\",namespace=\"networking\"}[$__interval]))",
+              "legendFormat": "request_errors {{pod}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (pod) (increase(cloudflared_proxy_connect_streams_errors{cluster=\"zamorak\",namespace=\"networking\"}[$__interval]))",
+              "legendFormat": "streams_errors {{pod}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Erros do túnel",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 1
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 50
+          },
+          "id": 19,
+          "options": {
+            "legend": {
+              "calcs": [
+                "mean",
+                "max"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (pod, conn_index) (quic_client_smoothed_rtt{cluster=\"zamorak\",namespace=\"networking\"})",
+              "legendFormat": "{{pod}} #{{conn_index}}",
+              "refId": "A"
+            }
+          ],
+          "title": "RTT QUIC até a borda (suavizado)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "ClientHost do access log do Traefik é o IP do pod do cloudflared que trouxe o pedido.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 50
+          },
+          "id": 20,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (ClientHost, DownstreamStatus) (count_over_time({cluster=\"zamorak\",namespace=\"kube-system\",container=\"traefik\"} |= \"mapa-mapa-api-80\" | json ClientHost=\"ClientHost\", DownstreamStatus=\"DownstreamStatus\", ServiceName=\"ServiceName\" | ServiceName=\"mapa-mapa-api-80@kubernetes\" and DownstreamStatus=~\"499|5..\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{DownstreamStatus}} via {{ClientHost}}",
+              "refId": "A"
+            }
+          ],
+          "title": "499 e 5xx no Traefik por réplica do cloudflared",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 58
+          },
+          "id": 104,
+          "panels": [],
+          "title": "Worker",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Diferença do contador num_completed_jobs do River em cada janela (aproximado; zera quando o worker reinicia).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 59
+          },
+          "id": 21,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (queue) (max_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\"} |= \"Producer job counts\" | json queue=\"queue\", n=\"num_completed_jobs\" | unwrap n | __error__=\"\" [$__interval]) - min_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\"} |= \"Producer job counts\" | json queue=\"queue\", n=\"num_completed_jobs\" | unwrap n | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{queue}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Jobs concluídos por fila",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineInterpolation": "stepAfter"
+              },
+              "decimals": 0,
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "travados.*"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 59
+          },
+          "id": 22,
+          "interval": "1m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (queue) (max_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\"} |= \"Producer job counts\" | json queue=\"queue\", n=\"num_jobs_running\" | unwrap n | __error__=\"\" [$__interval]))",
+              "legendFormat": "rodando {{queue}}",
+              "refId": "A"
+            },
+            {
+              "expr": "max by (queue) (max_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\"} |= \"Producer job counts\" | json queue=\"queue\", n=\"num_jobs_stuck\" | unwrap n | __error__=\"\" [$__interval])) > 0",
+              "legendFormat": "travados {{queue}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Jobs rodando e travados por fila",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 59
+          },
+          "id": 23,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (level, msg) (count_over_time({cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\",level=~\"ERROR|WARN\"} | json msg=\"msg\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{level}} {{msg}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Erros e avisos do worker por mensagem",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 67
+          },
+          "id": 105,
+          "panels": [],
+          "title": "Postgres (postgres-main)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              },
+              "unit": "cores"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 68
+          },
+          "id": 24,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{cluster=\"zamorak\",namespace=\"databases\",pod=~\"postgres-main-.*\",container!=\"\",metrics_path=\"/metrics/cadvisor\"}[$__rate_interval]))",
+              "legendFormat": "{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "CPU do Postgres",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              },
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 68
+          },
+          "id": 25,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (container) (container_memory_working_set_bytes{cluster=\"zamorak\",namespace=\"databases\",pod=~\"postgres-main-.*\",container!=\"\",metrics_path=\"/metrics/cadvisor\"})",
+              "legendFormat": "{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Memória do Postgres (working set)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "local-path: o volume é o disco do nó, dividido com os outros PVCs.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 1,
+              "max": 1,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 0.7
+                  },
+                  {
+                    "color": "red",
+                    "value": 0.85
+                  }
+                ]
+              },
+              "unit": "percentunit"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 4,
+            "x": 12,
+            "y": 68
+          },
+          "id": 26,
+          "options": {
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showThresholdMarkers": true
+          },
+          "targets": [
+            {
+              "expr": "max(kubelet_volume_stats_used_bytes{cluster=\"zamorak\",job=\"kubelet\",namespace=\"databases\",persistentvolumeclaim=~\"postgres-main-.*\"} / kubelet_volume_stats_capacity_bytes{cluster=\"zamorak\",job=\"kubelet\",namespace=\"databases\",persistentvolumeclaim=~\"postgres-main-.*\"})",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            }
+          ],
+          "title": "Disco do volume do Postgres",
+          "type": "gauge"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Planos registrados pelo auto_explain (consultas acima do limite configurado).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 68
+          },
+          "id": 27,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (db) (count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{db}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Consultas lentas por banco",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "pointSize": 5
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 76
+          },
+          "id": 28,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max by (db) (max_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
+              "legendFormat": "máx {{db}}",
+              "refId": "A"
+            },
+            {
+              "expr": "max by (db) (quantile_over_time(0.5, {cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
+              "legendFormat": "p50 {{db}}",
+              "refId": "B"
+            }
+          ],
+          "title": "Duração das consultas lentas",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "FATAL inclui conexões recusadas e encerradas no restart.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 76
+          },
+          "id": 29,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (db, sev) (count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"error_severity\" | json sev=\"record.error_severity\", db=\"record.database_name\" | sev=~\"ERROR|FATAL|PANIC\" | __error__=\"\" [$__interval]))",
+              "legendFormat": "{{sev}} {{db}}",
+              "refId": "A"
+            }
+          ],
+          "title": "ERROR e FATAL por banco",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Duração de cada envio do barman-cloud e linhas de erro do plugin.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "points",
+                "fillOpacity": 0,
+                "pointSize": 5
+              },
+              "unit": "s"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "bars"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 80
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 76
+          },
+          "id": 30,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "expr": "max(max_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"plugin-barman-cloud\"} |= \"Archived WAL file\" | json t=\"elapsedWalTime\" | unwrap t | __error__=\"\" [$__interval]))",
+              "legendFormat": "duração do envio",
+              "refId": "A"
+            },
+            {
+              "expr": "sum(count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"plugin-barman-cloud\",level=~\"error|ERROR\"} [$__interval]))",
+              "legendFormat": "erros",
+              "refId": "B"
+            }
+          ],
+          "title": "Arquivamento de WAL no R2",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 84
+          },
+          "id": 106,
+          "panels": [],
+          "title": "Recursos do mapa",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Linhas tracejadas: request.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              },
+              "unit": "cores"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 85
+          },
+          "id": 31,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (container) (rate(container_cpu_usage_seconds_total{cluster=\"zamorak\",namespace=\"mapa\",container!=\"\",metrics_path=\"/metrics/cadvisor\"}[$__rate_interval]))",
+              "legendFormat": "{{container}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (container) (kube_pod_container_resource_requests{cluster=\"zamorak\",namespace=\"mapa\",resource=\"cpu\"})",
+              "legendFormat": "{{container}} request",
+              "refId": "B"
+            }
+          ],
+          "title": "CPU por contêiner",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "Tracejado: request; pontilhado: limite.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              },
+              "unit": "bytes"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        0,
+                        10
+                      ],
+                      "fill": "dot"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 85
+          },
+          "id": 32,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "sum by (container) (container_memory_working_set_bytes{cluster=\"zamorak\",namespace=\"mapa\",container!=\"\",metrics_path=\"/metrics/cadvisor\"})",
+              "legendFormat": "{{container}}",
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (container) (kube_pod_container_resource_requests{cluster=\"zamorak\",namespace=\"mapa\",resource=\"memory\"})",
+              "legendFormat": "{{container}} request",
+              "refId": "B"
+            },
+            {
+              "expr": "sum by (container) (kube_pod_container_resource_limits{cluster=\"zamorak\",namespace=\"mapa\",resource=\"memory\"})",
+              "legendFormat": "{{container}} limite",
+              "refId": "C"
+            }
+          ],
+          "title": "Memória por contêiner",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 85
+          },
+          "id": 33,
+          "interval": "5m",
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "expr": "round(sum by (namespace, container) (increase(kube_pod_container_status_restarts_total{cluster=\"zamorak\",namespace=~\"mapa|databases|networking\"}[$__interval]))) > 0",
+              "legendFormat": "{{namespace}}/{{container}}",
+              "refId": "A"
+            }
+          ],
+          "title": "Reinícios de contêiner",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 93
+          },
+          "id": 107,
+          "panels": [],
+          "title": "Logs",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 0,
+            "y": 94
+          },
+          "id": 34,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} | json status=\"status\" | level=~\"ERROR|WARN\" or status >= 500",
+              "refId": "A"
+            }
+          ],
+          "title": "mapa-api: erros, avisos e respostas 5xx",
+          "type": "logs"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 12,
+            "y": 94
+          },
+          "id": 35,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"kube-system\",container=\"traefik\"} |= \"mapa-mapa-api-80\" | json | ServiceName=\"mapa-mapa-api-80@kubernetes\" and DownstreamStatus >= 400 | line_format \"{{.DownstreamStatus}} {{.RequestMethod}} {{.RequestPath}} via {{.ClientHost}} cf-ray={{.request_Cf_Ray}} req={{.request_X_Request_Id}}\"",
+              "refId": "A"
+            }
+          ],
+          "title": "Traefik: respostas ≥ 400 do mapa",
+          "type": "logs"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 0,
+            "y": 105
+          },
+          "id": 36,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"mapa\",container=\"worker\",level=~\"ERROR|WARN\"} != \"teto mensal da extração\"",
+              "refId": "A"
+            }
+          ],
+          "title": "mapa-worker: erros e avisos (sem o teto mensal)",
+          "type": "logs"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 12,
+            "y": 105
+          },
+          "id": 37,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"error_severity\" | json sev=\"record.error_severity\", db=\"record.database_name\", user=\"record.user_name\", m=\"record.message\" | sev=~\"ERROR|FATAL|PANIC\" | line_format \"{{.sev}} db={{.db}} user={{.user}} {{.m}}\"",
+              "refId": "A"
+            }
+          ],
+          "title": "Postgres: ERROR e FATAL",
+          "type": "logs"
+        }
+      ],
+      "refresh": "1m",
+      "schemaVersion": 42,
+      "tags": [
+        "mapa",
+        "zamorak"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-6h",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Mapa do Acerto",
+      "uid": "mapa-do-acerto",
+      "weekStart": ""
+    }
