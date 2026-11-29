@@ -20,9 +20,10 @@ spec:
           ports:
             - name: http
               containerPort: 80
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 2Mi, pico de memória 7Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 5m
+              cpu: 10m
               memory: 16Mi
             limits:
               memory: 64Mi

@@ -118,12 +118,12 @@ spec:
               value: "true"
             - name: DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED
               value: "false"
+          # 2026-11-29: requests no uso de 14 dias (p95 25m / 744Mi, pico de memória 900Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 250m
-              memory: 512Mi
+              cpu: 50m
+              memory: 768Mi
             limits:
-              cpu: "1"
               memory: 1536Mi
           # A primeira subida roda todas as migrations no banco vazio.
           startupProbe:
@@ -174,12 +174,12 @@ spec:
             - name: launcher-health
               containerPort: 5680
               protocol: TCP
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 69Mi, pico de memória 175Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 10m
+              memory: 96Mi
             limits:
-              cpu: "1"
               memory: 1Gi
           livenessProbe:
             httpGet:

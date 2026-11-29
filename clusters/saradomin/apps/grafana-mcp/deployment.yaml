@@ -68,12 +68,12 @@ spec:
                 secretKeyRef:
                   name: grafana-mcp-secrets
                   key: OIDC_CLIENT_SECRET
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 17Mi, pico de memória 18Mi); sem limite de CPU.
           resources:
             requests:
               cpu: 10m
               memory: 32Mi
             limits:
-              cpu: 200m
               memory: 128Mi
           livenessProbe:
             httpGet:
@@ -125,12 +125,12 @@ spec:
                 secretKeyRef:
                   name: grafana-mcp-secrets
                   key: GRAFANA_SERVICE_ACCOUNT_TOKEN
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 21Mi, pico de memória 25Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 20m
-              memory: 64Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
-              cpu: 500m
               memory: 256Mi
           livenessProbe:
             httpGet:

@@ -28,12 +28,12 @@ networkPolicy:
             app.kubernetes.io/name: n8n
 
 api:
+  # 2026-11-29: requests no uso de 14 dias (p95 0m / 18Mi, pico de memória 27Mi); sem limite de CPU.
   resources:
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 10m
+      memory: 32Mi
     limits:
-      cpu: 500m
       memory: 256Mi
   persistence:
     storageClass: local-path
@@ -55,10 +55,10 @@ runner:
     # Uso de uma pessoa: poucos sandboxes de 512 MB.
     capacityTotal: "4"
     defaultMemoryMb: "512"
+  # 2026-11-29: requests no uso de 14 dias (p95 27m / 171Mi, pico de memória 182Mi); sem limite de CPU.
   resources:
     requests:
-      cpu: 250m
-      memory: 512Mi
+      cpu: 50m
+      memory: 192Mi
     limits:
-      cpu: "2"
       memory: 3Gi

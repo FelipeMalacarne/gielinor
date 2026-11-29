@@ -29,12 +29,12 @@ spec:
           ports:
             - name: http
               containerPort: 8080
+          # 2026-11-29: requests no uso de 14 dias (p95 3m / 13Mi, pico de memória 14Mi); sem limite de CPU.
           resources:
             requests:
               cpu: 10m
-              memory: 32Mi
+              memory: 16Mi
             limits:
-              cpu: 200m
               memory: 128Mi
           securityContext:
             allowPrivilegeEscalation: false

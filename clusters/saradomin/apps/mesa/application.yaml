@@ -84,12 +84,12 @@ spec:
             traefik.ingress.kubernetes.io/router.entrypoints: websecure
             traefik.ingress.kubernetes.io/router.tls: "true"
 
+        # 2026-11-29: requests no uso de 14 dias (p95 0m / 18Mi, pico de memória 24Mi); sem limite de CPU.
         resources:
           requests:
-            cpu: 25m
-            memory: 96Mi
+            cpu: 10m
+            memory: 32Mi
           limits:
-            cpu: 500m
             memory: 384Mi
   destination:
     server: https://kubernetes.default.svc

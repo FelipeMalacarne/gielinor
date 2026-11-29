@@ -69,9 +69,10 @@ spec:
       spec:
         loadBalancerClass: tailscale
 
+    # 2026-11-29: requests no uso de 14 dias (p95 2m / 54Mi, pico de memória 129Mi); sem limite de CPU.
     resources:
       requests:
-        cpu: 50m
-        memory: 128Mi
+        cpu: 10m
+        memory: 64Mi
       limits:
         memory: 256Mi

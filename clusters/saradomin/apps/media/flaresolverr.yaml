@@ -30,13 +30,13 @@ spec:
           ports:
             - name: http
               containerPort: 8191
+          # 2026-11-29: requests no uso de 14 dias (p95 79m / 453Mi, pico de memória 2046Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 250m
+              cpu: 150m
               memory: 512Mi
             limits:
-              cpu: "2"
-              memory: 2Gi
+              memory: 3Gi
           startupProbe:
             httpGet:
               path: /docs

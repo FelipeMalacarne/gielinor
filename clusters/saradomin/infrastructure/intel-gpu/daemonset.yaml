@@ -45,12 +45,12 @@ spec:
                 - ALL
             seccompProfile:
               type: RuntimeDefault
+          # 2026-11-29: requests no uso de 14 dias (p95 1m / 19Mi, pico de memória 20Mi); sem limite de CPU.
           resources:
             requests:
-              cpu: 40m
-              memory: 45Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
-              cpu: 100m
               memory: 90Mi
           volumeMounts:
             - name: devfs

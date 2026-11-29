@@ -450,7 +450,6 @@ spec:
                   cpu: 5m
                   memory: 8Mi
                 limits:
-                  cpu: 25m
                   memory: 32Mi
               volumeMounts:
                 - name: config
@@ -481,7 +480,6 @@ spec:
                   cpu: 25m
                   memory: 128Mi
                 limits:
-                  cpu: 500m
                   memory: 512Mi
               volumeMounts:
                 - name: config
@@ -520,7 +518,6 @@ spec:
                   cpu: 10m
                   memory: 32Mi
                 limits:
-                  cpu: 100m
                   memory: 128Mi
               volumeMounts:
                 - name: scripts

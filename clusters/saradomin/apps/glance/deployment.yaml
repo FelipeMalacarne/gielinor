@@ -46,12 +46,12 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
+          # 2026-11-29: requests no uso de 14 dias (p95 0m / 19Mi, pico de memória 21Mi); sem limite de CPU.
           resources:
             requests:
               cpu: 10m
-              memory: 48Mi
+              memory: 32Mi
             limits:
-              cpu: 250m
               memory: 256Mi
           readinessProbe:
             httpGet:

@@ -40,23 +40,23 @@ spec:
         enabled: true
         storageClass: local-path
         size: 20Gi
+      # 2026-11-29: requests no uso de 14 dias (p95 9m / 205Mi, pico de memória 509Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 100m
+          cpu: 20m
           memory: 256Mi
         limits:
-          cpu: 500m
-          memory: 512Mi
+          memory: 768Mi
 
     gateway:
       replicas: 1
       verboseLogging: false
+      # 2026-11-29: requests no uso de 14 dias (p95 3m / 13Mi, pico de memória 14Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 25m
-          memory: 32Mi
+          cpu: 10m
+          memory: 16Mi
         limits:
-          cpu: 100m
           memory: 128Mi
 
     chunksCache:

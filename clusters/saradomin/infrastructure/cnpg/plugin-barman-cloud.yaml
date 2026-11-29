@@ -15,9 +15,10 @@ spec:
   targetNamespace: databases
   createNamespace: false
   valuesContent: |-
+    # 2026-11-29: requests no uso de 14 dias (p95 1m / 60Mi, pico de memória 60Mi); sem limite de CPU.
     resources:
       requests:
         cpu: 10m
-        memory: 32Mi
+        memory: 64Mi
       limits:
         memory: 128Mi

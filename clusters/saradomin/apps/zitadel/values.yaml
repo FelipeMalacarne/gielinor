@@ -53,9 +53,10 @@ zitadel:
   masterkeySecretName: zitadel-masterkey
 
 # N95 com 16 GB: um pod de cada, requests baixos.
+# 2026-11-29: requests no uso de 14 dias (p95 9m / 186Mi, pico de memória 198Mi); sem limite de CPU.
 resources:
   requests:
-    cpu: 50m
+    cpu: 20m
     memory: 192Mi
   limits:
     memory: 512Mi
@@ -86,9 +87,10 @@ login:
       - paths:
           - path: /ui/v2/login
             pathType: Prefix
+  # 2026-11-29: requests no uso de 14 dias (p95 10m / 137Mi, pico de memória 141Mi); sem limite de CPU.
   resources:
     requests:
       cpu: 20m
-      memory: 128Mi
+      memory: 160Mi
     limits:
       memory: 256Mi

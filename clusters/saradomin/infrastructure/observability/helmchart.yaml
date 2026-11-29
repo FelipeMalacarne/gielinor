@@ -53,13 +53,13 @@ spec:
           watchMethod: LIST
           skipReload: true
       adminPassword: changeme # replace before deploying
+      # 2026-11-29: requests no uso de 14 dias (p95 7m / 199Mi, pico de memória 236Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 100m
-          memory: 128Mi
-        limits:
-          cpu: 200m
+          cpu: 25m
           memory: 256Mi
+        limits:
+          memory: 384Mi
 
     prometheus:
       prometheusSpec:
@@ -73,13 +73,13 @@ spec:
               - action: replace
                 targetLabel: cluster
                 replacement: saradomin
+        # 2026-11-29: requests no uso de 14 dias (p95 146m / 1185Mi, pico de memória 1624Mi); sem limite de CPU.
         resources:
           requests:
-            cpu: 200m
-            memory: 768Mi
+            cpu: 250m
+            memory: 1280Mi
           limits:
-            cpu: "1"
-            memory: 2Gi
+            memory: 2560Mi
         storageSpec:
           volumeClaimTemplate:
             spec:
