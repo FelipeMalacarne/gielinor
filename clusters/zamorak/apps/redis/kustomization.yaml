@@ -20,10 +20,10 @@ patches:
         value: local-path
       - op: add
         path: /spec/template/spec/containers/0/resources
+        # 2026-11-29: requests no uso de 14 dias (p95 6m, 13Mi); sem limite de CPU.
         value:
           requests:
-            cpu: 50m
-            memory: 128Mi
+            cpu: 10m
+            memory: 16Mi
           limits:
-            cpu: 500m
             memory: 512Mi

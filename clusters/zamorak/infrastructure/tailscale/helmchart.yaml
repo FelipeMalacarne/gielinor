@@ -16,12 +16,12 @@ spec:
       hostname: zamorak-k8s-operator
       defaultTags:
         - tag:k8s-operator
+      # 2026-11-29: requests no uso de 14 dias (p95 1m, 34Mi); sem limite de CPU.
       resources:
         requests:
-          cpu: 50m
-          memory: 128Mi
+          cpu: 10m
+          memory: 48Mi
         limits:
-          cpu: 200m
           memory: 256Mi
     proxyConfig:
       defaultTags: tag:k8s

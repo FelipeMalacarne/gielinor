@@ -9,10 +9,10 @@ reloader:
   reloadStrategy: annotations
   logFormat: json
   deployment:
+    # 2026-11-29: requests no uso de 14 dias (p95 0m, 35Mi); sem limite de CPU.
     resources:
       requests:
         cpu: 10m
-        memory: 32Mi
+        memory: 48Mi
       limits:
-        cpu: 100m
         memory: 128Mi

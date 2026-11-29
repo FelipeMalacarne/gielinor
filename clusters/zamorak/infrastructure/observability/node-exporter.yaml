@@ -15,10 +15,10 @@ spec:
     service:
       listenOnAllInterfaces: false
       annotations: {}
+    # 2026-11-29: sem limite de CPU; com 200m ele era estrangulado em 25% dos períodos.
     resources:
       requests:
         cpu: 10m
         memory: 32Mi
       limits:
-        cpu: 200m
         memory: 128Mi
