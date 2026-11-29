@@ -9,6 +9,12 @@ resources:
   - logs-dashboard.yaml
   - log-volume-dashboard.yaml
   - cluster-overview-dashboard.yaml
+  - mapa-do-acerto-dashboard.yaml
+  - cloudflared-zamorak-dashboard.yaml
+  - telemetria-dashboard.yaml
+  - zamorak-capacidade-dashboard.yaml
+  - apps-pessoais-dashboard.yaml
+  - midia-saradomin-dashboard.yaml
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
 
