@@ -18,6 +18,9 @@ resources:
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
 
+generators:
+  - ksops.yaml
+
 configMapGenerator:
   - name: telemetry-gateway-config
     namespace: observability
