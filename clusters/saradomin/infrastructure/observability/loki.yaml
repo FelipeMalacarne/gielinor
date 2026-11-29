@@ -51,6 +51,10 @@ spec:
     gateway:
       replicas: 1
       verboseLogging: false
+      # Nó único: o chart põe anti-afinidade obrigatória entre os gateways, então o pod novo
+      # do rolling update nunca cabe ao lado do antigo. Recreate derruba o antigo primeiro.
+      deploymentStrategy:
+        type: Recreate
       # 2026-11-29: requests no uso de 14 dias (p95 3m / 13Mi, pico de memória 14Mi); sem limite de CPU.
       resources:
         requests:
