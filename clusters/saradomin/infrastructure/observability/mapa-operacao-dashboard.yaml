@@ -1,5 +1,5 @@
 # Dashboard de operação do Mapa do Acerto: métricas do Prometheus que a api e o worker
-# expõem na porta 9090 (MAP-114). A fonte é deploy/grafana/mapa-operacao.json no repo do Mapa.
+# expõem na porta 9090 (MAP-114). A fonte é este arquivo; edite aqui.
 apiVersion: v1
 kind: ConfigMap
 metadata:
