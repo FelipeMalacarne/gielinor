@@ -1,0 +1,1917 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflare-mapa-dashboard
+  namespace: observability
+  annotations:
+    grafana_folder: "Mapa do Acerto"
+  labels:
+    grafana_dashboard: "1"
+data:
+  cloudflare-mapa.json: |
+    {
+      "annotations": {
+        "list": []
+      },
+      "description": "Borda da Cloudflare para mapadoacerto.com.br (plano Free) e o Worker mapa-web, pelo GraphQL Analytics. Visitantes = requestSource eyeball; fica de fora o tráfego interno (Early Hints e as chamadas do Worker à API). As consultas por hora aceitam até 30 dias.",
+      "editable": true,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [
+        {
+          "icon": "dashboard",
+          "keepTime": true,
+          "title": "Mapa do Acerto",
+          "type": "link",
+          "url": "/d/mapa-do-acerto"
+        },
+        {
+          "icon": "cloud",
+          "keepTime": true,
+          "title": "Túnel Cloudflare (zamorak)",
+          "type": "link",
+          "url": "/d/cloudflared-zamorak"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 100,
+          "panels": [],
+          "title": "Resumo dos visitantes",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}) { count } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Pedidos de visitantes",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Visitas contadas pela Cloudflare: pedidos de página vindos de fora do site (referer diferente).",
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 4,
+            "y": 1
+          },
+          "id": 2,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "sum.visits",
+                  "text": "visitas",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}) { sum { visits } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Visitas",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1
+                  },
+                  {
+                    "color": "red",
+                    "value": 100
+                  }
+                ]
+              },
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 8,
+            "y": 1
+          },
+          "id": 3,
+          "options": {
+            "colorMode": "value",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "count",
+                  "text": "5xx",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\", edgeResponseStatus_geq: 500}) { count } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Erros 5xx para visitantes",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Estimativa de pedidos desafiados ou bloqueados (soma do sampleInterval dos eventos amostrados).",
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 12,
+            "y": 1
+          },
+          "id": 4,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "sampleInterval",
+                  "text": "eventos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: firewallEventsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\"}) { sampleInterval } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Eventos do firewall",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "unit": "bytes"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 16,
+            "y": 1
+          },
+          "id": 5,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "sum.edgeResponseBytes",
+                  "text": "bytes",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}) { sum { edgeResponseBytes } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Bytes servidos a visitantes",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Pedidos que o Worker mapa-web faz para api.mapadoacerto.com.br (requestSource edgeWorkerFetch).",
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "0",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 4,
+            "x": 20,
+            "y": 1
+          },
+          "id": 6,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "sum"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "count",
+                  "text": "chamadas",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 1, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"edgeWorkerFetch\", clientRequestHTTPHost: \"api.mapadoacerto.com.br\"}) { count } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Chamadas do Worker à API",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 101,
+          "panels": [],
+          "title": "Tráfego de visitantes",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.host}",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "id": 7,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.clientRequestHTTPHost",
+                  "text": "host",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [datetimeHour_ASC]) { count dimensions { datetimeHour clientRequestHTTPHost } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Pedidos por host (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.status}",
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^4.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "id": 8,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.edgeResponseStatus",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [datetimeHour_ASC]) { count dimensions { datetimeHour edgeResponseStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Status da borda (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "dynamic: conteúdo que a Cloudflare não guarda (HTML do Worker); none: resposta sem passar pelo cache.",
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 14
+          },
+          "id": 9,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.cacheStatus",
+                  "text": "cache",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 20, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [count_DESC]) { count dimensions { cacheStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Cache",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 14
+          },
+          "id": 10,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.clientCountryName",
+                  "text": "país",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [count_DESC]) { count dimensions { clientCountryName } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Países",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 12,
+            "y": 14
+          },
+          "id": 11,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.clientDeviceType",
+                  "text": "aparelho",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [count_DESC]) { count dimensions { clientDeviceType } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Aparelhos",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 18,
+            "y": 14
+          },
+          "id": 12,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.userAgentBrowser",
+                  "text": "navegador",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\"}, orderBy: [count_DESC]) { count dimensions { userAgentBrowser } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Navegadores",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 22
+          },
+          "id": 102,
+          "panels": [],
+          "title": "Erros",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 0,
+            "y": 23
+          },
+          "id": 13,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "pedidos"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.clientRequestHTTPHost",
+                  "text": "host",
+                  "type": "string"
+                },
+                {
+                  "selector": "dimensions.clientRequestPath",
+                  "text": "caminho",
+                  "type": "string"
+                },
+                {
+                  "selector": "dimensions.edgeResponseStatus",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 50, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\", edgeResponseStatus_geq: 400}, orderBy: [count_DESC]) { count dimensions { clientRequestHTTPHost clientRequestPath edgeResponseStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Caminhos com resposta ≥ 400",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.status} ${__field.labels.host}",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 12,
+            "x": 12,
+            "y": 23
+          },
+          "id": 14,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.clientRequestHTTPHost",
+                  "text": "host",
+                  "type": "string"
+                },
+                {
+                  "selector": "dimensions.edgeResponseStatus",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"eyeball\", edgeResponseStatus_geq: 400}, orderBy: [datetimeHour_ASC]) { count dimensions { datetimeHour clientRequestHTTPHost edgeResponseStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Respostas ≥ 400 por host e status (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 32
+          },
+          "id": 103,
+          "panels": [],
+          "title": "Firewall",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Amostra dos eventos (desafios e bloqueios), do mais recente para o mais antigo.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 16,
+            "x": 0,
+            "y": 33
+          },
+          "id": 15,
+          "options": {
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "datetime",
+                  "text": "quando",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "action",
+                  "text": "ação",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "origem",
+                  "type": "string"
+                },
+                {
+                  "selector": "clientCountryName",
+                  "text": "país",
+                  "type": "string"
+                },
+                {
+                  "selector": "clientRequestHTTPHost",
+                  "text": "host",
+                  "type": "string"
+                },
+                {
+                  "selector": "clientRequestPath",
+                  "text": "caminho",
+                  "type": "string"
+                },
+                {
+                  "selector": "ruleId",
+                  "text": "regra",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: firewallEventsAdaptive(limit: 200, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\"}, orderBy: [datetime_DESC]) { datetime action source clientCountryName clientRequestHTTPHost clientRequestPath ruleId } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Eventos recentes do firewall",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 8,
+            "x": 16,
+            "y": 33
+          },
+          "id": 16,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "action",
+                  "text": "ação",
+                  "type": "string"
+                },
+                {
+                  "selector": "source",
+                  "text": "origem",
+                  "type": "string"
+                },
+                {
+                  "selector": "sampleInterval",
+                  "text": "eventos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "summarizeAlias": "eventos",
+              "summarizeBy": "ação",
+              "summarizeExpression": "sum(eventos)",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: firewallEventsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\"}) { action source sampleInterval } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Eventos por ação e origem",
+          "type": "bargauge"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 42
+          },
+          "id": 104,
+          "panels": [],
+          "title": "Worker mapa-web",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "success: respondeu; clientDisconnected: o visitante fechou antes; exceededCpu/exceededMemory/scriptThrewException: falhas do Worker.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.status}",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 43
+          },
+          "id": 17,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.status",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "sum.requests",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.accounts[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"0eba569b4bb5e3bb00cdeae6772f44d8\"}) { x: workersInvocationsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", scriptName: \"mapa-web\"}, orderBy: [datetimeHour_ASC]) { sum { requests } dimensions { datetimeHour status } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Pedidos por status (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Por hora, só invocações com sucesso.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0
+              },
+              "unit": "µs"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 43
+          },
+          "id": 18,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "quantiles.cpuTimeP50",
+                  "text": "p50",
+                  "type": "number"
+                },
+                {
+                  "selector": "quantiles.cpuTimeP99",
+                  "text": "p99",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.accounts[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"0eba569b4bb5e3bb00cdeae6772f44d8\"}) { x: workersInvocationsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", scriptName: \"mapa-web\", status: \"success\"}, orderBy: [datetimeHour_ASC]) { quantiles { cpuTimeP50 cpuTimeP99 } dimensions { datetimeHour } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Tempo de CPU (p50 e p99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Wall time por invocação com sucesso: inclui a espera pelas chamadas à API.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0
+              },
+              "unit": "µs"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 43
+          },
+          "id": 19,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "quantiles.wallTimeP50",
+                  "text": "p50",
+                  "type": "number"
+                },
+                {
+                  "selector": "quantiles.wallTimeP99",
+                  "text": "p99",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.accounts[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"0eba569b4bb5e3bb00cdeae6772f44d8\"}) { x: workersInvocationsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", scriptName: \"mapa-web\", status: \"success\"}, orderBy: [datetimeHour_ASC]) { quantiles { wallTimeP50 wallTimeP99 } dimensions { datetimeHour } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Duração total (p50 e p99)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Status que a borda devolveu ao Worker para api.mapadoacerto.com.br: o lado Cloudflare das respostas da API.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.status}",
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^4.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 51
+          },
+          "id": 20,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "sortBy": "Total",
+              "sortDesc": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.edgeResponseStatus",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "chamadas",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", requestSource: \"edgeWorkerFetch\", clientRequestHTTPHost: \"api.mapadoacerto.com.br\"}, orderBy: [datetimeHour_ASC]) { count dimensions { datetimeHour edgeResponseStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Chamadas do Worker à API por status (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10
+              },
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "erros"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 51
+          },
+          "id": 21,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.datetimeHour",
+                  "text": "tempo",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "sum.subrequests",
+                  "text": "subrequests",
+                  "type": "number"
+                },
+                {
+                  "selector": "sum.errors",
+                  "text": "erros",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.accounts[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { accounts(filter: {accountTag: \"0eba569b4bb5e3bb00cdeae6772f44d8\"}) { x: workersInvocationsAdaptive(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", scriptName: \"mapa-web\"}, orderBy: [datetimeHour_ASC]) { sum { subrequests errors } dimensions { datetimeHour } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Subrequests e erros (por hora)",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 59
+          },
+          "id": 105,
+          "panels": [],
+          "title": "Histórico diário (últimos 90 dias)",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "httpRequests1dGroups: guarda um ano. Estes painéis ignoram o período do dashboard e sempre mostram 90 dias.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 2
+              },
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "page views"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 60
+          },
+          "id": 22,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.date",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "uniq.uniques",
+                  "text": "visitantes únicos",
+                  "type": "number"
+                },
+                {
+                  "selector": "sum.pageViews",
+                  "text": "page views",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequests1dGroups(limit: 400, filter: {date_geq: \"${__from:date:YYYY-MM-DD}\", date_leq: \"${__to:date:YYYY-MM-DD}\"}, orderBy: [date_ASC]) { dimensions { date } sum { pageViews } uniq { uniques } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "timeFrom": "90d",
+          "title": "Visitantes únicos e page views por dia",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 2
+              },
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ameaças"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 60
+          },
+          "id": 23,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.date",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "sum.requests",
+                  "text": "pedidos",
+                  "type": "number"
+                },
+                {
+                  "selector": "sum.cachedRequests",
+                  "text": "do cache",
+                  "type": "number"
+                },
+                {
+                  "selector": "sum.threats",
+                  "text": "ameaças",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequests1dGroups(limit: 400, filter: {date_geq: \"${__from:date:YYYY-MM-DD}\", date_leq: \"${__to:date:YYYY-MM-DD}\"}, orderBy: [date_ASC]) { dimensions { date } sum { requests cachedRequests threats } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "timeFrom": "90d",
+          "title": "Pedidos, cache e ameaças por dia",
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "5m",
+      "schemaVersion": 39,
+      "tags": [
+        "mapa",
+        "cloudflare"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-24h",
+        "to": "now"
+      },
+      "timezone": "browser",
+      "title": "Cloudflare: Mapa do Acerto",
+      "uid": "cloudflare-mapa"
+    }
