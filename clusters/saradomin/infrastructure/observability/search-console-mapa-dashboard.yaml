@@ -211,6 +211,36 @@ data:
                     "value": 0
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "cliques"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "impressões"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -315,6 +345,36 @@ data:
                   {
                     "id": "decimals",
                     "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CTR"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posição"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
                   }
                 ]
               }
@@ -1072,7 +1132,6 @@ data:
             }
           ],
           "title": "Cliques por aparelho",
-          "transformations": [],
           "type": "bargauge"
         },
         {
@@ -1175,6 +1234,619 @@ data:
               }
             }
           ],
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 47
+          },
+          "id": 105,
+          "panels": [],
+          "title": "Indexação e rastreio",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "Páginas diferentes que apareceram na busca no período: o sinal mais próximo de \"indexadas\" que a API dá (o relatório de indexação de páginas não existe na API). Conta até 25.000.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 4,
+            "x": 0,
+            "y": 48
+          },
+          "id": 11,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "reduceOptions": {
+              "calcs": [
+                "count"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "impressions",
+                  "text": "impressoes",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"page\"], \"dataState\": \"all\", \"rowLimit\": 25000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Páginas com impressões",
+          "type": "stat"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "URLs enviadas e o último download pelo Google. O Google não preenche mais a contagem de indexadas por sitemap.",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "erros"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "thresholds",
+                    "value": {
+                      "mode": "absolute",
+                      "steps": [
+                        {
+                          "color": "green",
+                          "value": null
+                        },
+                        {
+                          "color": "red",
+                          "value": 1
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "sitemap"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 420
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 20,
+            "x": 4,
+            "y": 48
+          },
+          "id": 12,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "URLs enviadas"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "path",
+                  "text": "sitemap",
+                  "type": "string"
+                },
+                {
+                  "selector": "contents.0.submitted",
+                  "text": "URLs enviadas",
+                  "type": "number"
+                },
+                {
+                  "selector": "errors",
+                  "text": "erros",
+                  "type": "number"
+                },
+                {
+                  "selector": "warnings",
+                  "text": "avisos",
+                  "type": "number"
+                },
+                {
+                  "selector": "lastDownloaded",
+                  "text": "lido pelo Google",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "isPending",
+                  "text": "pendente",
+                  "type": "boolean"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "sitemap",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/sitemaps",
+              "url_options": {
+                "method": "GET"
+              }
+            }
+          ],
+          "title": "Sitemaps",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "Estado no índice do Google, pela API de inspeção (cada página leva alguns segundos).",
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "veredito"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "color-text"
+                    }
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "FAIL": {
+                            "color": "red",
+                            "text": "com erro"
+                          },
+                          "NEUTRAL": {
+                            "color": "orange",
+                            "text": "fora do índice"
+                          },
+                          "PASS": {
+                            "color": "green",
+                            "text": "indexada"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 24,
+            "x": 0,
+            "y": 56
+          },
+          "id": 13,
+          "options": {
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "url",
+                  "text": "página",
+                  "type": "string"
+                },
+                {
+                  "selector": "verdict",
+                  "text": "veredito",
+                  "type": "string"
+                },
+                {
+                  "selector": "coverageState",
+                  "text": "cobertura",
+                  "type": "string"
+                },
+                {
+                  "selector": "lastCrawlTime",
+                  "text": "último rastreio",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "pageFetchState",
+                  "text": "busca da página",
+                  "type": "string"
+                },
+                {
+                  "selector": "googleCanonical",
+                  "text": "canônica do Google",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "$merge([inspectionResult.indexStatusResult, {\"url\": \"/\"}])",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"inspectionUrl\": \"https://mapadoacerto.com.br/\", \"siteUrl\": \"sc-domain:mapadoacerto.com.br\"}",
+                "method": "POST"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "selector": "url",
+                  "text": "página",
+                  "type": "string"
+                },
+                {
+                  "selector": "verdict",
+                  "text": "veredito",
+                  "type": "string"
+                },
+                {
+                  "selector": "coverageState",
+                  "text": "cobertura",
+                  "type": "string"
+                },
+                {
+                  "selector": "lastCrawlTime",
+                  "text": "último rastreio",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "pageFetchState",
+                  "text": "busca da página",
+                  "type": "string"
+                },
+                {
+                  "selector": "googleCanonical",
+                  "text": "canônica do Google",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "B",
+              "root_selector": "$merge([inspectionResult.indexStatusResult, {\"url\": \"/questoes\"}])",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"inspectionUrl\": \"https://mapadoacerto.com.br/questoes\", \"siteUrl\": \"sc-domain:mapadoacerto.com.br\"}",
+                "method": "POST"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "selector": "url",
+                  "text": "página",
+                  "type": "string"
+                },
+                {
+                  "selector": "verdict",
+                  "text": "veredito",
+                  "type": "string"
+                },
+                {
+                  "selector": "coverageState",
+                  "text": "cobertura",
+                  "type": "string"
+                },
+                {
+                  "selector": "lastCrawlTime",
+                  "text": "último rastreio",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "pageFetchState",
+                  "text": "busca da página",
+                  "type": "string"
+                },
+                {
+                  "selector": "googleCanonical",
+                  "text": "canônica do Google",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "C",
+              "root_selector": "$merge([inspectionResult.indexStatusResult, {\"url\": \"/provas\"}])",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"inspectionUrl\": \"https://mapadoacerto.com.br/provas\", \"siteUrl\": \"sc-domain:mapadoacerto.com.br\"}",
+                "method": "POST"
+              }
+            },
+            {
+              "columns": [
+                {
+                  "selector": "url",
+                  "text": "página",
+                  "type": "string"
+                },
+                {
+                  "selector": "verdict",
+                  "text": "veredito",
+                  "type": "string"
+                },
+                {
+                  "selector": "coverageState",
+                  "text": "cobertura",
+                  "type": "string"
+                },
+                {
+                  "selector": "lastCrawlTime",
+                  "text": "último rastreio",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "pageFetchState",
+                  "text": "busca da página",
+                  "type": "string"
+                },
+                {
+                  "selector": "googleCanonical",
+                  "text": "canônica do Google",
+                  "type": "string"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "D",
+              "root_selector": "$merge([inspectionResult.indexStatusResult, {\"url\": \"/bancas\"}])",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"inspectionUrl\": \"https://mapadoacerto.com.br/bancas\", \"siteUrl\": \"sc-domain:mapadoacerto.com.br\"}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Inspeção de URL das páginas-chave",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "cloudflare"
+          },
+          "description": "Pedidos com user agent Googlebot em mapadoacerto.com.br, por status da borda. Amostrado pela Cloudflare; aceita até 30 dias.",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.status}",
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^2.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "green",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^3.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "blue",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^4.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "orange",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "^5.."
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 24,
+            "x": 0,
+            "y": 63
+          },
+          "id": 14,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "dimensions.date",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "dimensions.edgeResponseStatus",
+                  "text": "status",
+                  "type": "string"
+                },
+                {
+                  "selector": "count",
+                  "text": "pedidos",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "cloudflare"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "data.viewer.zones[0].x",
+              "source": "url",
+              "type": "graphql",
+              "url": "https://api.cloudflare.com/client/v4/graphql",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_graphql_query": "{ viewer { zones(filter: {zoneTag: \"7583de0849d19e9cd019bbb741b5ce45\"}) { x: httpRequestsAdaptiveGroups(limit: 10000, filter: {datetime_geq: \"${__from:date:iso}\", datetime_lt: \"${__to:date:iso}\", userAgent_like: \"%Googlebot%\", clientRequestHTTPHost: \"mapadoacerto.com.br\"}, orderBy: [date_ASC]) { count dimensions { date edgeResponseStatus } } } } }",
+                "body_type": "graphql",
+                "method": "POST"
+              }
+            }
+          ],
+          "timeFrom": "28d",
+          "title": "Rastreio do Googlebot por dia (visto pela Cloudflare)",
           "type": "timeseries"
         }
       ],
