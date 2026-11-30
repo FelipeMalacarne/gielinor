@@ -15,6 +15,7 @@ resources:
   - zamorak-capacidade-dashboard.yaml
   - apps-pessoais-dashboard.yaml
   - midia-saradomin-dashboard.yaml
+  - cloudflare-mapa-dashboard.yaml
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
 
