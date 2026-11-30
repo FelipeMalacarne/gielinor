@@ -10,3 +10,4 @@ metadata:
 files:
   - secrets.yaml
   - grafana-telegram-secrets.yaml
+  - otlp-secrets.yaml

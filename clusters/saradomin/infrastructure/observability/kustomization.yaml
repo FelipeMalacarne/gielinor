@@ -5,6 +5,8 @@ resources:
   - helmchart.yaml
   - loki.yaml
   - alloy.yaml
+  - alloy-otlp.yaml
+  - otlp-ingress.yaml
   - power-dashboard.yaml
   - logs-dashboard.yaml
   - log-volume-dashboard.yaml
@@ -17,6 +19,7 @@ resources:
   - zamorak-capacidade-dashboard.yaml
   - apps-pessoais-dashboard.yaml
   - midia-saradomin-dashboard.yaml
+  - cloudflare-mapa-dashboard.yaml
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
 

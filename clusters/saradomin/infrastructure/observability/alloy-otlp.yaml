@@ -1,0 +1,77 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: alloy-otlp
+  namespace: kube-system
+spec:
+  repo: https://grafana.github.io/helm-charts
+  chart: alloy
+  version: 1.12.1
+  targetNamespace: observability
+  createNamespace: false
+  timeout: 15m
+  # Receptor OTLP público dos logs do Worker mapa-web: a Cloudflare exporta para
+  # https://otlp.ftm.dev.br/v1/logs (túnel do saradomin → Traefik → otlp-ingress.yaml) com o
+  # token de otlp-secrets.yaml. Separado do Alloy que coleta os pods, que não fica exposto.
+  valuesContent: |-
+    controller:
+      type: deployment
+      replicas: 1
+    alloy:
+      enableReporting: false
+      envFrom:
+        - secretRef:
+            name: otlp-ingest-token
+      extraPorts:
+        - name: otlp-http
+          port: 4318
+          targetPort: 4318
+          protocol: TCP
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+      configMap:
+        content: |-
+          logging {
+            level  = "info"
+            format = "logfmt"
+          }
+
+          otelcol.auth.bearer "cloudflare" {
+            token = sys.env("OTLP_INGEST_TOKEN")
+          }
+
+          otelcol.receiver.otlp "cloudflare" {
+            http {
+              endpoint = "0.0.0.0:4318"
+              auth     = otelcol.auth.bearer.cloudflare.handler
+            }
+
+            output {
+              logs = [otelcol.processor.batch.default.input]
+            }
+          }
+
+          otelcol.processor.batch "default" {
+            output {
+              logs = [otelcol.exporter.otlphttp.loki.input]
+            }
+          }
+
+          // O loki-gateway encaminha /otlp/v1/logs para o Loki, que guarda os atributos como
+          // structured metadata e indexa service_name.
+          otelcol.exporter.otlphttp "loki" {
+            client {
+              endpoint = "http://loki-gateway.observability.svc.cluster.local/otlp"
+            }
+          }
+    configReloader:
+      resources:
+        requests:
+          cpu: 5m
+          memory: 16Mi
+        limits:
+          memory: 64Mi

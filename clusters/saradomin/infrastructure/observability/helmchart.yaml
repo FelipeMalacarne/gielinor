@@ -48,6 +48,25 @@ spec:
               - https://api.cloudflare.com
           secureJsonData:
             bearerToken: $CLOUDFLARE_ANALYTICS_TOKEN
+        # API do Search Console (propriedade sc-domain:mapadoacerto.com.br) com a service account
+        # do Google de secrets.yaml, só leitura.
+        - name: Search Console
+          uid: search-console
+          type: yesoreyeram-infinity-datasource
+          isDefault: false
+          editable: false
+          jsonData:
+            auth_method: oauth2
+            oauth2:
+              oauth2_type: jwt
+              email: $GSC_CLIENT_EMAIL
+              token_url: https://oauth2.googleapis.com/token
+              scopes:
+                - https://www.googleapis.com/auth/webmasters.readonly
+            allowedHosts:
+              - https://searchconsole.googleapis.com
+          secureJsonData:
+            oauth2JWTPrivateKey: $GSC_PRIVATE_KEY
       plugins:
         - yesoreyeram-infinity-datasource@4.1.8
       envFromSecret: grafana-datasource-tokens
@@ -60,6 +79,10 @@ spec:
           initDashboards: true
           watchMethod: LIST
           skipReload: true
+          # A pasta de cada dashboard vem da anotação grafana_folder do ConfigMap; sem ela, fica na General.
+          folderAnnotation: grafana_folder
+          provider:
+            foldersFromFilesStructure: true
           multicluster:
             global:
               enabled: true
