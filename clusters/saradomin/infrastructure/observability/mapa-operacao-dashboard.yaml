@@ -5,6 +5,8 @@ kind: ConfigMap
 metadata:
   name: mapa-operacao-dashboard
   namespace: observability
+  annotations:
+    grafana_folder: "Mapa do Acerto"
   labels:
     grafana_dashboard: "1"
 data:
