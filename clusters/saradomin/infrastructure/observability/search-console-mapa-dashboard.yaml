@@ -1,0 +1,1199 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: search-console-mapa-dashboard
+  namespace: observability
+  annotations:
+    grafana_folder: "Mapa do Acerto"
+  labels:
+    grafana_dashboard: "1"
+data:
+  search-console-mapa.json: |
+    {
+      "annotations": {
+        "list": [
+          {
+            "builtIn": 1,
+            "datasource": {
+              "type": "grafana",
+              "uid": "-- Grafana --"
+            },
+            "enable": true,
+            "hide": true,
+            "iconColor": "rgba(0, 211, 255, 1)",
+            "name": "Annotations & Alerts",
+            "type": "dashboard"
+          }
+        ]
+      },
+      "description": "Busca orgânica do Google para sc-domain:mapadoacerto.com.br, pela API do Search Console. Os dois últimos dias ainda são parciais (dataState all); a API guarda 16 meses.",
+      "editable": true,
+      "fiscalYearStartMonth": 0,
+      "graphTooltip": 1,
+      "id": null,
+      "links": [
+        {
+          "icon": "dashboard",
+          "keepTime": true,
+          "title": "Mapa do Acerto",
+          "type": "link",
+          "url": "/d/mapa-do-acerto"
+        },
+        {
+          "icon": "cloud",
+          "keepTime": true,
+          "title": "Cloudflare: Mapa do Acerto",
+          "type": "link",
+          "url": "/d/cloudflare-mapa"
+        }
+      ],
+      "panels": [
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 0
+          },
+          "id": 100,
+          "panels": [],
+          "title": "Resumo do período",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CTR"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Posição média"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 4,
+            "w": 24,
+            "x": 0,
+            "y": 1
+          },
+          "id": 1,
+          "options": {
+            "colorMode": "none",
+            "graphMode": "none",
+            "orientation": "vertical",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "textMode": "value_and_name"
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "clicks",
+                  "text": "Cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "Impressões",
+                  "type": "number"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "CTR",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "Posição média",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dataState\": \"all\"}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Busca orgânica no período",
+          "type": "stat"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 5
+          },
+          "id": 101,
+          "panels": [],
+          "title": "Evolução diária",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "lineWidth": 2
+              },
+              "unit": "short"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "impressões"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 6
+          },
+          "id": 2,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "impressões",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"date\"], \"dataState\": \"all\", \"rowLimit\": 25000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Cliques e impressões por dia",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "Posição: menor é melhor (1 = primeiro resultado).",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "lineWidth": 2
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CTR"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posição"
+                },
+                "properties": [
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 6
+          },
+          "id": 3,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "CTR",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "posição",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "timeseries",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"date\"], \"dataState\": \"all\", \"rowLimit\": 25000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "CTR e posição média por dia",
+          "type": "timeseries"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 14
+          },
+          "id": 102,
+          "panels": [],
+          "title": "Consultas e páginas",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CTR"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posição"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "consulta"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 320
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 0,
+            "y": 15
+          },
+          "id": 4,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "cliques"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "consulta",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "impressões",
+                  "type": "number"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "CTR",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "posição",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"query\"], \"dataState\": \"all\", \"rowLimit\": 100}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Consultas com mais cliques",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CTR"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posição"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "página"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 380
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 12,
+            "y": 15
+          },
+          "id": 5,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "cliques"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "página",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "impressões",
+                  "type": "number"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "CTR",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "posição",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"page\"], \"dataState\": \"all\", \"rowLimit\": 100}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Páginas com mais cliques",
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 26
+          },
+          "id": 103,
+          "panels": [],
+          "title": "Oportunidades",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "Pelo menos 50 impressões e CTR abaixo de 2%: o título e a descrição da página não estão convencendo.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "impressoes"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "impressões"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ctr"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "CTR"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posicao"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "posição"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "consulta"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 320
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 0,
+            "y": 27
+          },
+          "id": 6,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "impressões"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "consulta",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "impressoes",
+                  "type": "number"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "ctr",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "posicao",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "filterExpression": "impressoes >= 50 && ctr < 0.02",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"query\"], \"dataState\": \"all\", \"rowLimit\": 5000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Consultas vistas mas pouco clicadas",
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "description": "Posição média entre 8 e 20 com pelo menos 20 impressões: pouco esforço pode subir para o topo.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "pagina"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "página"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 380
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "impressoes"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "impressões"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ctr"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "CTR"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "posicao"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "posição"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 11,
+            "w": 12,
+            "x": 12,
+            "y": 27
+          },
+          "id": 7,
+          "options": {
+            "showHeader": true,
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "impressões"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "pagina",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                },
+                {
+                  "selector": "impressions",
+                  "text": "impressoes",
+                  "type": "number"
+                },
+                {
+                  "selector": "ctr",
+                  "text": "ctr",
+                  "type": "number"
+                },
+                {
+                  "selector": "position",
+                  "text": "posicao",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "filterExpression": "posicao >= 8 && posicao <= 20 && impressoes >= 20",
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"page\"], \"dataState\": \"all\", \"rowLimit\": 5000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Páginas quase na primeira página do Google",
+          "type": "table"
+        },
+        {
+          "collapsed": false,
+          "gridPos": {
+            "h": 1,
+            "w": 24,
+            "x": 0,
+            "y": 38
+          },
+          "id": 104,
+          "panels": [],
+          "title": "Público",
+          "type": "row"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 0,
+            "y": 39
+          },
+          "id": 8,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "país",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"country\"], \"dataState\": \"all\", \"rowLimit\": 10}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Cliques por país",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 6,
+            "x": 6,
+            "y": 39
+          },
+          "id": 9,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": true
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "aparelho",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"device\"], \"dataState\": \"all\"}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Cliques por aparelho",
+          "transformations": [],
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "yesoreyeram-infinity-datasource",
+            "uid": "search-console"
+          },
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "stacking": {
+                  "mode": "normal"
+                }
+              },
+              "displayName": "${__field.labels.aparelho}",
+              "unit": "short"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 39
+          },
+          "id": 10,
+          "options": {
+            "legend": {
+              "displayMode": "list",
+              "placement": "bottom"
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "columns": [
+                {
+                  "selector": "keys.0",
+                  "text": "dia",
+                  "type": "timestamp"
+                },
+                {
+                  "selector": "keys.1",
+                  "text": "aparelho",
+                  "type": "string"
+                },
+                {
+                  "selector": "clicks",
+                  "text": "cliques",
+                  "type": "number"
+                }
+              ],
+              "datasource": {
+                "type": "yesoreyeram-infinity-datasource",
+                "uid": "search-console"
+              },
+              "format": "table",
+              "parser": "backend",
+              "refId": "A",
+              "root_selector": "rows",
+              "source": "url",
+              "type": "json",
+              "url": "https://searchconsole.googleapis.com/webmasters/v3/sites/sc-domain%3Amapadoacerto.com.br/searchAnalytics/query",
+              "url_options": {
+                "body_content_type": "application/json",
+                "body_type": "raw",
+                "data": "{\"startDate\": \"${__from:date:YYYY-MM-DD}\", \"endDate\": \"${__to:date:YYYY-MM-DD}\", \"dimensions\": [\"date\", \"device\"], \"dataState\": \"all\", \"rowLimit\": 25000}",
+                "method": "POST"
+              }
+            }
+          ],
+          "title": "Cliques por aparelho por dia",
+          "transformations": [
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "dia"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "aparelho"
+                ],
+                "keepFields": false,
+                "naming": {
+                  "asLabels": true
+                }
+              }
+            }
+          ],
+          "type": "timeseries"
+        }
+      ],
+      "refresh": "1h",
+      "schemaVersion": 42,
+      "tags": [
+        "mapa",
+        "seo"
+      ],
+      "templating": {
+        "list": []
+      },
+      "time": {
+        "from": "now-28d",
+        "to": "now"
+      },
+      "timepicker": {},
+      "timezone": "browser",
+      "title": "Search Console: Mapa do Acerto",
+      "uid": "search-console-mapa",
+      "weekStart": ""
+    }

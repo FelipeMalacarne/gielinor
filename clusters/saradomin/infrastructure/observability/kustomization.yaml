@@ -19,6 +19,7 @@ resources:
   - apps-pessoais-dashboard.yaml
   - midia-saradomin-dashboard.yaml
   - cloudflare-mapa-dashboard.yaml
+  - search-console-mapa-dashboard.yaml
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
 
