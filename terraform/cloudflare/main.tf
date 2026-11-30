@@ -277,6 +277,12 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "saradomin_tunnel_con
         service  = "http://traefik.networking.svc.cluster.local:80"
       },
       {
+        # Receptor OTLP dos logs do Worker mapa-web (clusters/saradomin/infrastructure/observability/
+        # alloy-otlp.yaml). Sem Access: quem envia é a Cloudflare, com o token Bearer do Alloy.
+        hostname = "otlp.${var.zone}"
+        service  = "http://traefik.networking.svc.cluster.local:80"
+      },
+      {
         service = "http_status:404"
       }
     ]
@@ -366,4 +372,14 @@ resource "cloudflare_dns_record" "grafana_mcp_dns" {
   ttl     = 1
   proxied = true
   comment = "[terraform] saradomin MCP do Grafana"
+}
+
+resource "cloudflare_dns_record" "otlp_dns" {
+  zone_id = var.zone_id
+  name    = "otlp.${var.zone}"
+  content = "${cloudflare_zero_trust_tunnel_cloudflared.saradomin_tunnel.id}.cfargotunnel.com"
+  type    = "CNAME"
+  ttl     = 1
+  proxied = true
+  comment = "[terraform] saradomin receptor OTLP dos logs do Worker"
 }

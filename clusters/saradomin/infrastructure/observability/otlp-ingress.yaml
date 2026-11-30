@@ -1,0 +1,22 @@
+# Público: o túnel da Cloudflare entrega no entrypoint web (terraform/cloudflare/main.tf). Só o
+# caminho de logs do OTLP/HTTP; o token é conferido pelo próprio Alloy (alloy-otlp.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: otlp
+  namespace: observability
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: otlp.ftm.dev.br
+      http:
+        paths:
+          - path: /v1/logs
+            pathType: Exact
+            backend:
+              service:
+                name: alloy-otlp
+                port:
+                  name: otlp-http

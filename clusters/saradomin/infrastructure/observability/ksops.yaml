@@ -9,3 +9,4 @@ metadata:
         path: ksops
 files:
   - secrets.yaml
+  - otlp-secrets.yaml
