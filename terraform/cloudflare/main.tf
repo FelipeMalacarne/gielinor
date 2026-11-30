@@ -147,12 +147,40 @@ resource "cloudflare_ruleset" "mapa_waf" {
   kind        = "zone"
   phase       = "http_request_firewall_custom"
 
-  rules = [{
-    ref         = "api_only_worker"
-    description = "api.${var.mapa_zone} só para o Worker do web"
-    expression  = "(http.host eq \"api.${var.mapa_zone}\" and cf.worker.upstream_zone ne \"${var.mapa_zone}\")"
-    action      = "block"
-  }]
+  # As quatro regras depois da primeira foram criadas no painel em 2026-11-27, contra os robôs
+  # que raspavam o site; os refs são os gerados lá, para o Terraform adotá-las sem recriar.
+  rules = [
+    {
+      ref         = "api_only_worker"
+      description = "api.${var.mapa_zone} só para o Worker do web"
+      expression  = "(http.host eq \"api.${var.mapa_zone}\" and cf.worker.upstream_zone ne \"${var.mapa_zone}\")"
+      action      = "block"
+    },
+    {
+      ref         = "46a9d7a2f66b46829f5c88978d2c5dc3"
+      description = "Desafio fora do BR"
+      expression  = "(http.host eq \"${var.mapa_zone}\" and ip.src.country ne \"BR\" and not cf.client.bot and http.request.uri.path ne \"/robots.txt\")"
+      action      = "managed_challenge"
+    },
+    {
+      ref         = "c280ffb549ac498b8732f156baef2922"
+      description = "Block ShapBot e Epochal-Search"
+      expression  = "(http.user_agent contains \"ShapBot\" or http.user_agent contains \"Epochal-Search\")"
+      action      = "block"
+    },
+    {
+      ref         = "2f38073590164294abc07d450b8c3301"
+      description = "Block robô Chrome Linux fora do BR"
+      expression  = "(http.host eq \"${var.mapa_zone}\" and ip.src.country ne \"BR\" and not cf.client.bot and http.user_agent eq \"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36\")"
+      action      = "block"
+    },
+    {
+      ref         = "f9d52192fef34e958134262d72fac6d1"
+      description = "Desafio navegador do robô BR (Chrome/Edge 118-121, Firefox 120-121)"
+      expression  = "(http.host eq \"${var.mapa_zone}\" and not cf.client.bot and (http.user_agent contains \"Chrome/118.0.0.0\" or http.user_agent contains \"Chrome/119.0.0.0\" or http.user_agent contains \"Chrome/120.0.0.0\" or http.user_agent contains \"Chrome/121.0.0.0\" or http.user_agent contains \"Firefox/120.0\" or http.user_agent contains \"Firefox/121.0\"))"
+      action      = "managed_challenge"
+    },
+  ]
 }
 
 resource "cloudflare_dns_record" "whoami_dns" {
