@@ -12,6 +12,7 @@ resources:
   - log-volume-dashboard.yaml
   - cluster-overview-dashboard.yaml
   - mapa-do-acerto-dashboard.yaml
+  - mapa-do-acerto-alerts.yaml
   - mapa-operacao-dashboard.yaml
   - cloudflared-zamorak-dashboard.yaml
   - telemetria-dashboard.yaml
