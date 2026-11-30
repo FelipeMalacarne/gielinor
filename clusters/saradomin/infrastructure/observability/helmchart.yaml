@@ -25,6 +25,11 @@ spec:
         hosts:
           - grafana.saradomin.ftm.dev.br
           - grafana.saradomin
+      # Base dos links que o Grafana gera (alertas no Telegram, Explore): sem isto ele monta
+      # http://<host>:3000, a porta do container, que não é o endereço do ingress.
+      grafana.ini:
+        server:
+          root_url: https://grafana.saradomin.ftm.dev.br/
       additionalDataSources:
         - name: Loki
           uid: loki
