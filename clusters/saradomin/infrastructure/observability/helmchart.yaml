@@ -63,6 +63,17 @@ spec:
           multicluster:
             global:
               enabled: true
+        # Regras de alerta e o canal do Telegram vêm de ConfigMaps e Secrets com o rótulo
+        # grafana_alert (mapa-do-acerto-alerts.yaml e grafana-telegram-secrets.yaml),
+        # carregados na subida como os dashboards.
+        alerts:
+          enabled: true
+          label: grafana_alert
+          labelValue: "1"
+          searchNamespace: ALL
+          initAlerts: true
+          watchMethod: LIST
+          skipReload: true
         datasources:
           initDatasources: true
           watchMethod: LIST
