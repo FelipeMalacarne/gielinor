@@ -60,6 +60,10 @@ spec:
           initDashboards: true
           watchMethod: LIST
           skipReload: true
+          # A pasta de cada dashboard vem da anotação grafana_folder do ConfigMap; sem ela, fica na General.
+          folderAnnotation: grafana_folder
+          provider:
+            foldersFromFilesStructure: true
           multicluster:
             global:
               enabled: true

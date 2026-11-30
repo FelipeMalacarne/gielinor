@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: telemetria-dashboard
   namespace: observability
+  annotations:
+    grafana_folder: "Infraestrutura"
   labels:
     grafana_dashboard: "1"
 data:
