@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Object storage S3 do cluster (RustFS), para qualquer app. Detalhes: README.md.
+namespace: object-storage
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+generators:
+  - ksops.yaml

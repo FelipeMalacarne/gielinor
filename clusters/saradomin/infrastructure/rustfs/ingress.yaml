@@ -1,0 +1,23 @@
+# Console só pela LAN e pelo tailnet: o túnel da Cloudflare entrega no entrypoint web,
+# e este Ingress só existe no websecure. O console abre em /rustfs/console/; a raiz é a
+# própria API S3 (o console chama a origem dele), então não tem redirect em /.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rustfs
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: rustfs.saradomin.ftm.dev.br
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: rustfs
+                port:
+                  name: console

@@ -13,6 +13,9 @@ resources:
   - infrastructure/cloudflared
   - infrastructure/argocd
   - infrastructure/cnpg
+  # Object storage S3 de uso geral (RustFS), console só pela LAN e pelo tailnet:
+  # infrastructure/rustfs/README.md.
+  - infrastructure/rustfs
   - apps/postgres
   # - apps/openclaw
   - apps/media

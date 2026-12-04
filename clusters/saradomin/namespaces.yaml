@@ -90,3 +90,10 @@ metadata:
   labels:
     app.kubernetes.io/part-of: apps
     pod-security.kubernetes.io/enforce: privileged
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: object-storage
+  labels:
+    app.kubernetes.io/part-of: infrastructure
