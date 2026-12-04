@@ -317,7 +317,7 @@ pages:
                 check-url: http://filebrowser.files.svc:80/health
                 icon: di:filebrowser-quantum
               - title: RustFS
-                url: https://rustfs.saradomin.ftm.dev.br/rustfs/console/
+                url: https://storage.saradomin.ftm.dev.br/rustfs/console/
                 check-url: http://rustfs.object-storage.svc:9000/health/live
                 icon: di:rustfs
               # O /readyz do lastro também confere o banco.

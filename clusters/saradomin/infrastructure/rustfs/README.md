@@ -6,7 +6,7 @@ um volume próprio.
 
 - **API S3 dentro do cluster:** `http://rustfs.object-storage.svc:9000`, região `us-east-1`
   e path-style (sem `RUSTFS_SERVER_DOMAINS`, o virtual-hosted-style não funciona).
-- **Console:** `https://rustfs.saradomin.ftm.dev.br/rustfs/console/`, só pela LAN e pelo
+- **Console:** `https://storage.saradomin.ftm.dev.br/rustfs/console/`, só pela LAN e pelo
   tailnet. O Ingress existe apenas no entrypoint `websecure` e o nome não está no túnel da
   Cloudflare. A raiz do mesmo host é a API S3, que o console chama pela própria origem, por
   isso não há redirect de `/` para o console.

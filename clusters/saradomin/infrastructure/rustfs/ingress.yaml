@@ -11,7 +11,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: rustfs.saradomin.ftm.dev.br
+    - host: storage.saradomin.ftm.dev.br
       http:
         paths:
           - path: /

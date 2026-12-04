@@ -62,7 +62,7 @@ spec:
             - name: RUSTFS_CONSOLE_ADDRESS
               value: 0.0.0.0:9001
             - name: RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS
-              value: https://rustfs.saradomin.ftm.dev.br
+              value: https://storage.saradomin.ftm.dev.br
             # Vazio manda os logs para o stdout, onde o Alloy os leva para o Loki.
             - name: RUSTFS_OBS_LOG_DIRECTORY
               value: ""
