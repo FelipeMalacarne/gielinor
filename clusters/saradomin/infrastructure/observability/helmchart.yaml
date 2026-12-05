@@ -13,7 +13,7 @@ spec:
   valuesContent: |-
     grafana:
       podAnnotations:
-        gielinor.felipe/observability-config: multicluster-v1
+        gielinor.felipe/observability-config: orca-ops-repeat-24h
       service:
         type: ClusterIP
       ingress:
