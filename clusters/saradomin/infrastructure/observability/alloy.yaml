@@ -89,6 +89,13 @@ spec:
           }
 
           loki.process "pod_logs" {
+            // A cada hora o loki.source.kubernetes reabre os streams e reenvia, com o timestamp
+            // original, a última linha já enviada. Com mais de 7 dias o Loki a recusa (FEL-144).
+            // 24h ainda deixa passar o atraso de um Alloy parado por até um dia.
+            stage.drop {
+              older_than = "24h"
+            }
+
             stage.regex {
               expression = `(?i)(^|[\s"{\[])(level|severity|levelname)?["']?\s*[=:]?\s*["']?(?P<level>trace|debug|info|notice|warn(ing)?|error|err|fatal|panic|critical)\b`
             }
