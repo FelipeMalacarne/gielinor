@@ -32,15 +32,27 @@ backup Barman para o R2 (ADR-015 e ADR-017 do mapa).
 
 ## MCP de admin (ADR-076 do mapa)
 
-O MCP só leitura, que o conector do Claude usa, responde em `https://mapa-mcp.ftm.dev.br/mcp`.
-O túnel e o DNS estão em `terraform/cloudflare/main.tf`, e o Ingress fica no repositório do mapa.
-Ele só liga quando o `mapa-env` tem estas três chaves:
-- `MCP_ALLOWED_SUBJECTS`: o user ID do dono no Zitadel;
+O MCP de admin responde em `https://mapa-mcp.ftm.dev.br/mcp`. O túnel e o DNS estão em
+`terraform/cloudflare/main.tf`, e o Ingress fica no repositório do mapa. Ele liga quando o
+`mapa-env` tem estas chaves:
 - `MCP_OIDC_AUDIENCE`: o project ID do projeto `mapa` no Zitadel;
 - `MCP_OIDC_SCOPES`: o escopo de audiência desse projeto.
 
 O issuer e a URL pública ficam no ConfigMap do overlay. Para desligar o MCP, apague
-`MCP_ALLOWED_SUBJECTS`.
+`MCP_OIDC_AUDIENCE` e `MCP_SERVICE_TOKENS` juntos: com os tokens e sem a audiência, a API
+não sobe.
+
+Quem entra:
+- **Pessoas**, pelo Zitadel, conforme o papel em `users.role` do banco (ADR-097 do mapa).
+  O `mapa admin grant` concede o papel; o Secret não decide.
+- **Bots do Orca**, por um token de serviço (ADR-107 do mapa). `MCP_SERVICE_TOKENS` guarda só
+  o sha256 de cada token, como `ops:<sha256>`, uma entrada por token. O token em si fica
+  cifrado no nix-config (`secrets/mapa-mcp.yaml`). `mapa mcp token new <bot>` gera os dois.
+  - Para revogar, tire a entrada e faça o merge. Depois, confira
+    `kubectl -n mapa rollout status deploy/mapa-api` e o 401 com o token revogado. Se o pod
+    novo não sobe, o velho segue aceitando o token (`docs/operacao.md` do mapa, "Os bots no MCP").
+  - Para trocar sem queda, ponha a entrada nova ao lado da velha, troque o token no
+    nix-config e só então tire a velha.
 
 O `mapa-api` e o `mapa-worker` têm a anotação `secret.reloader.stakater.com/reload: mapa-env`.
 Quando o `mapa-env` muda, o Reloader (`infrastructure/reloader`) reinicia os dois sozinho.
