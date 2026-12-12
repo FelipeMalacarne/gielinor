@@ -21,6 +21,9 @@ the `zamorak-root` Application. This single Application renders
 `clusters/zamorak`, including encrypted manifests through KSOPS. Afterwards,
 Argo CD polls `main` roughly every three to four minutes, syncs changes
 automatically, repairs drift, and prunes resources removed from the cluster root.
+The cluster root includes `argocd/`, so `zamorak-root` also manages itself: a
+change to `root-application.yaml` reaches the cluster through a normal sync.
+The bootstrap command only creates it the first time.
 
 ## Status
 

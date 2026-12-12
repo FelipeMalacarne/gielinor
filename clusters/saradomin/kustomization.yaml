@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - namespaces.yaml
+  # A Application raiz (saradomin-root) sai daqui também, e o Argo aplica o que muda nela.
+  - argocd
   - infrastructure/traefik
   - infrastructure/cert-manager
   - infrastructure/intel-gpu
