@@ -3,8 +3,7 @@
 `zamorak` is reconciled by Argo CD from the public `main` branch of
 `https://github.com/FelipeMalacarne/gielinor.git`. Do not use `make apply` or
 `make delete` with `CLUSTER=zamorak`; those targets fail before contacting the
-cluster. `saradomin` remains manually deployed through the existing Makefile
-targets.
+cluster. `saradomin` is reconciled the same way, by `saradomin-root`.
 
 ## Bootstrap
 
@@ -21,9 +20,36 @@ the `zamorak-root` Application. This single Application renders
 `clusters/zamorak`, including encrypted manifests through KSOPS. Afterwards,
 Argo CD polls `main` roughly every three to four minutes, syncs changes
 automatically, repairs drift, and prunes resources removed from the cluster root.
-The cluster root includes `argocd/`, so `zamorak-root` also manages itself: a
-change to `root-application.yaml` reaches the cluster through a normal sync.
-The bootstrap command only creates it the first time.
+
+## Root Applications
+
+`saradomin-root` and `zamorak-root` each render `clusters/<cluster>`, and each
+cluster root includes `argocd/`, so each root Application manages itself. A
+change to `clusters/<cluster>/argocd/root-application.yaml`, such as its
+`ignoreDifferences`, reaches the cluster through a normal sync after the merge
+to `main`. Do not apply it by hand.
+
+`make bootstrap-argocd` applies the raw `root-application.yaml` on every run.
+That removes the common labels and the Argo CD `tracking-id` from the live
+object until the next sync restores them.
+
+The `argocd.argoproj.io/sync-options: Prune=false` annotation keeps Argo CD
+from pruning a root Application whose manifest leaves the cluster root. A
+pruned root would trigger its `resources-finalizer.argocd.argoproj.io` and
+delete everything it manages. With the annotation, the root only stays
+OutOfSync. The protection holds only while the annotation is on the live
+object.
+
+Two operations stay dangerous:
+
+- A manual sync of a root Application with both **Replace** and **Force**
+  runs `kubectl replace --force` on the root itself. The delete triggers the
+  finalizer, which deletes everything the root manages. `Prune=false` does not
+  cover this path. Do not combine Replace and Force on a root Application.
+- A merged change to the root's own `spec` applies itself. If it turns off
+  `automated` or `selfHeal`, or points `repoURL`, `targetRevision` or `path`
+  elsewhere, reverting it on `main` no longer reaches the cluster. Recover with
+  `make bootstrap-argocd`, which applies the file from your checkout.
 
 ## Status
 

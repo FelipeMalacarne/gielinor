@@ -64,11 +64,7 @@ Duas senhas aparecem em dois lugares; não mude uma sem a outra: a do role `mesa
    ```
 
 6. **DNS.** Se o AdGuard Home responde `*.saradomin.ftm.dev.br` por nome, e não por curinga, acrescente `mesa.saradomin.ftm.dev.br`.
-7. **Root do Argo.** O `saradomin-root` passa a ignorar o `externalName` da saída (o operador do Tailscale escreve nele). Aplique uma vez:
-
-   ```sh
-   kubectl --context=saradomin apply -f clusters/saradomin/argocd/root-application.yaml
-   ```
+7. **Root do Argo.** O `saradomin-root` ignora o `externalName` da saída, porque o operador do Tailscale escreve nele. Esse `ignoreDifferences` está em `clusters/saradomin/argocd/root-application.yaml`, e o próprio `saradomin-root` o aplica no sync. Não aplique o arquivo à mão (`docs/argocd.md`).
 
 8. **Merge na `main`.** O `zamorak-root` cria o role `mesa`, o Service `postgres-main-tailnet` e o componente `mesa` vazio; o `saradomin-root` cria o role e o banco `mesa`, os Secrets, a saída, o componente vazio e a `Application`.
 9. **Conferir.**
