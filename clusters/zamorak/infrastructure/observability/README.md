@@ -56,9 +56,9 @@ Helm charts too: Kustomize only renders the K3s HelmChart objects.
 Deploy Saradomin with `make apply CLUSTER=saradomin`. Zamorak is deployed
 through Argo CD after changes reach `main`.
 
-The root Application is managed separately from its resources. Apply
-`clusters/zamorak/argocd/root-application.yaml` to the `zamorak` context when
-changing its `ignoreDifferences` configuration. Its scoped
+The root Application manages itself: a change to the `ignoreDifferences` in
+`clusters/zamorak/argocd/root-application.yaml` reaches the cluster through
+the `zamorak-root` sync (`docs/argocd.md`). Its scoped
 `/spec/externalName` exception and `RespectIgnoreDifferences=true` preserve
 the DNS target managed by Tailscale for the egress Service.
 
