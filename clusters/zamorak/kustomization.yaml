@@ -3,6 +3,8 @@ kind: Kustomization
 
 resources:
   - components/namespaces
+  # A Application raiz (zamorak-root) sai daqui também, e o Argo aplica o que muda nela.
+  - argocd
   - infrastructure/argocd
   - infrastructure/rabbitmq-operators
   - infrastructure/cloudflared
