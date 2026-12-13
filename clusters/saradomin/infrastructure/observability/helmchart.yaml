@@ -148,6 +148,15 @@ spec:
     alertmanager:
       enabled: false
 
+    # No K3s o scheduler, o controller-manager e o kube-proxy rodam dentro do processo do k3s,
+    # sem pod nem alvo de scrape próprio: os monitores do chart só geravam *Down permanentes.
+    kubeScheduler:
+      enabled: false
+    kubeControllerManager:
+      enabled: false
+    kubeProxy:
+      enabled: false
+
     prometheus-node-exporter:
       extraArgs:
         - --collector.rapl
