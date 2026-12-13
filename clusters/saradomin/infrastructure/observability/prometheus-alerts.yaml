@@ -1,5 +1,5 @@
 # Gerado por prometheus-alerts.py a partir das regras do kube-prometheus-stack e de
-# disk-pressure-rules.yaml. Não edite à mão: rode o script de novo.
+# disk-pressure-rules.yaml. Não edite à mão: rode make prometheus-alerts.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -21,7 +21,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -53,7 +53,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -87,7 +87,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -122,7 +122,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -157,7 +157,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -192,7 +192,7 @@ data:
             condition: firing
             for: 20m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -225,7 +225,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -264,7 +264,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -320,7 +320,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -368,7 +368,7 @@ data:
             condition: firing
             for: 20m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -404,7 +404,7 @@ data:
             condition: firing
             for: 3m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -432,7 +432,7 @@ data:
             condition: firing
             for: 1m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -460,7 +460,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -488,7 +488,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -520,7 +520,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -552,7 +552,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -582,7 +582,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -612,7 +612,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -640,7 +640,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -670,7 +670,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -700,7 +700,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -730,7 +730,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -758,7 +758,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -786,7 +786,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -832,7 +832,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -878,7 +878,7 @@ data:
             condition: firing
             for: 2m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               long: 1h
               severity: critical
@@ -912,7 +912,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               long: 6h
               severity: critical
@@ -946,7 +946,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               long: 1d
               severity: warning
@@ -980,7 +980,7 @@ data:
             condition: firing
             for: 3h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               long: 3d
               severity: warning
@@ -1031,7 +1031,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -1064,7 +1064,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -1097,7 +1097,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -1126,7 +1126,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -1176,7 +1176,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1205,7 +1205,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1241,7 +1241,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1273,7 +1273,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1311,7 +1311,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1342,7 +1342,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1380,7 +1380,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1412,7 +1412,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1458,7 +1458,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1510,7 +1510,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1539,7 +1539,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1571,7 +1571,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1600,7 +1600,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1632,7 +1632,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1661,7 +1661,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1703,7 +1703,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1742,7 +1742,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1794,7 +1794,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1847,7 +1847,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1900,7 +1900,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1936,7 +1936,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -1972,7 +1972,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2027,7 +2027,7 @@ data:
             condition: firing
             for: 1m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2067,7 +2067,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2109,7 +2109,7 @@ data:
             condition: firing
             for: 1m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2149,7 +2149,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2191,7 +2191,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2237,7 +2237,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2269,7 +2269,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2301,7 +2301,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2330,7 +2330,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2359,7 +2359,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2388,7 +2388,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2434,7 +2434,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2466,7 +2466,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2495,7 +2495,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2527,7 +2527,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2556,7 +2556,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2597,7 +2597,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2626,7 +2626,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2655,7 +2655,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2684,7 +2684,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2713,7 +2713,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2742,7 +2742,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2771,7 +2771,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2820,7 +2820,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2849,7 +2849,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2899,7 +2899,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -2935,7 +2935,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -2971,7 +2971,7 @@ data:
             condition: firing
             for: 30m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3005,7 +3005,7 @@ data:
             condition: firing
             for: 30m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -3039,7 +3039,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3075,7 +3075,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -3111,7 +3111,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3145,7 +3145,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -3179,7 +3179,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3208,7 +3208,7 @@ data:
             condition: firing
             for: 1h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3237,7 +3237,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3266,7 +3266,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3295,7 +3295,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3335,7 +3335,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3367,7 +3367,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -3396,7 +3396,7 @@ data:
             condition: firing
             for: 0s
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3425,7 +3425,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3457,7 +3457,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -3489,7 +3489,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3522,7 +3522,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3553,7 +3553,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3583,7 +3583,7 @@ data:
             condition: firing
             for: 30m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3614,7 +3614,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3643,7 +3643,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3672,7 +3672,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3718,7 +3718,7 @@ data:
             condition: firing
             for: 2m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3764,7 +3764,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3793,7 +3793,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3822,7 +3822,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3851,7 +3851,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3880,7 +3880,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3909,7 +3909,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3938,7 +3938,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -3967,7 +3967,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4013,7 +4013,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4045,7 +4045,7 @@ data:
             condition: firing
             for: 20m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4074,7 +4074,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4103,7 +4103,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4139,7 +4139,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4175,7 +4175,7 @@ data:
             condition: firing
             for: 4h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4204,7 +4204,7 @@ data:
             condition: firing
             for: 4h
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4233,7 +4233,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4271,7 +4271,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4300,7 +4300,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4329,7 +4329,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4369,7 +4369,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4406,7 +4406,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4442,7 +4442,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4471,7 +4471,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4500,7 +4500,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4529,7 +4529,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4558,7 +4558,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4587,7 +4587,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4616,7 +4616,7 @@ data:
             condition: firing
             for: 5m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4645,7 +4645,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4674,7 +4674,7 @@ data:
             condition: firing
             for: 15m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4727,7 +4727,7 @@ data:
             condition: firing
             for: 10m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: warning
             annotations:
@@ -4757,7 +4757,7 @@ data:
             condition: firing
             for: 1m
             noDataState: OK
-            execErrState: Error
+            execErrState: KeepLast
             labels:
               severity: critical
             annotations:
@@ -4779,3 +4779,48 @@ data:
                   refId: firing
                   type: math
                   expression: is_number($query) || is_nan($query) || is_inf($query)
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alerts-prometheus-datasource
+  namespace: observability
+  labels:
+    grafana_alert: "1"
+data:
+  prometheus-prometheus-datasource.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: prometheus-datasource
+        folder: Prometheus
+        interval: 1m
+        rules:
+          - uid: prom-datasource-inacessivel
+            title: Prometheus inacessível
+            condition: down
+            for: 5m
+            noDataState: OK
+            execErrState: Alerting
+            labels:
+              severity: critical
+            annotations:
+              summary: O Grafana não consegue consultar o Prometheus do saradomin há 5 minutos
+              description: Enquanto a consulta falha, as outras regras da pasta Prometheus ficam no último estado e não avisam de nada novo.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: vector(1)
+                  instant: true
+                  range: false
+              - refId: down
+                datasourceUid: __expr__
+                model:
+                  refId: down
+                  type: math
+                  expression: $query == 0

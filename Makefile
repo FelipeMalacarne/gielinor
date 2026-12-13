@@ -7,7 +7,7 @@ AGE_KEY_FILE ?= /var/lib/sops-age/keys.txt
 ARGOCD_APP ?= zamorak-root
 CERT_MANAGER_RESOURCES := clusters/saradomin/infrastructure/cert-manager/issuers
 
-.PHONY: apply delete bootstrap-argocd argocd-apps argocd-status encrypt decrypt tf-init tf-plan tf-apply
+.PHONY: apply delete bootstrap-argocd argocd-apps argocd-status encrypt decrypt tf-init tf-plan tf-apply prometheus-alerts prometheus-alerts-check
 
 apply: ## Deploy saradomin with kustomize
 	@test "$(CLUSTER)" = "saradomin" || { echo "zamorak is managed by Argo CD; commit to main and wait for reconciliation" >&2; exit 2; }
@@ -59,6 +59,15 @@ argocd-apps: ## List zamorak Argo CD Applications
 argocd-status: ## Show an Argo CD Application; ARGOCD_APP defaults to zamorak-root
 	@test "$(CLUSTER)" = "zamorak" || { echo "argocd-status supports only CLUSTER=zamorak" >&2; exit 2; }
 	kubectl --context="$(CLUSTER)" -n argocd get application.argoproj.io "$(ARGOCD_APP)" -o yaml
+
+# ── Observability ────────────────────────────────────────
+PROMETHEUS_ALERTS := clusters/saradomin/infrastructure/observability/prometheus-alerts.py
+
+prometheus-alerts: ## Regenerate the saradomin Grafana rules from the kube-prometheus-stack chart
+	$(PROMETHEUS_ALERTS)
+
+prometheus-alerts-check: ## Fail when prometheus-alerts.yaml diverges from the chart and values
+	$(PROMETHEUS_ALERTS) --check
 
 # ── Terraform ────────────────────────────────────────────
 tf-init:

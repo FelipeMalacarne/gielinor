@@ -6,6 +6,7 @@ metadata:
 spec:
   repo: https://prometheus-community.github.io/helm-charts
   chart: kube-prometheus-stack
+  # Mudou a versão ou as regras (defaultRules, kubeScheduler...)? Rode make prometheus-alerts.
   version: 82.18.0
   targetNamespace: observability
   createNamespace: false
