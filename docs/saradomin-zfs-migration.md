@@ -189,6 +189,22 @@ k -n storage get zfsvolumes.zfs.openebs.io -o yaml | sudo tee /mnt/staging/k8s/z
 sudo grep -c 'kind: PersistentVolumeClaim' /mnt/staging/k8s/pvcs.yaml
 ```
 
+O `local-path` nunca limitou o tamanho; a `refquota` das classes novas limita ao tamanho pedido, e um
+rsync da fase 4 que estoura a cota falha com o cluster fora do ar. Compare o uso de cada volume com o
+pedido:
+
+```sh
+k get pv -o jsonpath='{range .items[*]}{.spec.local.path}{.spec.hostPath.path} {.spec.capacity.storage}{"\n"}{end}' |
+  while read -r dir size; do
+    [ -n "$dir" ] && echo "$(sudo du -sh "$dir" | cut -f1) de $size  ${dir##*/}"
+  done
+```
+
+Os PVs do OpenEBS (o `media-library`) saem sem caminho e ficam de fora. Se um volume passa de uns
+80 % do pedido, aumente o `storage` dele no PR C antes do merge: o `restore-pvcs.sh` usa o tamanho do
+render. Se mesmo assim um Job da fase 4 estourar a cota, as classes têm expansão online: aumente o
+PVC com `kubectl patch` e rode o Job de novo.
+
 O `media-library` não precisa de cópia: o dataset dele já está no pool `media`, que o reinstall não
 toca. O `zfsvolumes.yaml` e o `pvs.yaml` são o que liga o dataset ao PVC de novo na fase 4.
 

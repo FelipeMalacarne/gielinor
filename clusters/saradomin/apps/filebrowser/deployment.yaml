@@ -21,9 +21,10 @@ spec:
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/hostname: saradomin
+      # Sem fsGroup: o container já roda como 1001, e num volume ZFS o kubelet aplicaria o fsGroup
+      # ao media-library inteiro (3Ti) no primeiro start. O filebrowser-data herda o 0777 do
+      # local-path na restauração da FEL-159.
       securityContext:
-        fsGroup: 1001
-        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
