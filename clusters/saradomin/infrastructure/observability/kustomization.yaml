@@ -23,6 +23,7 @@ resources:
   - search-console-mapa-dashboard.yaml
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
+  - prometheus-alerts.yaml
 
 generators:
   - ksops.yaml

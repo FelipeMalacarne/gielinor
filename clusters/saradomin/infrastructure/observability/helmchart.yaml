@@ -6,6 +6,7 @@ metadata:
 spec:
   repo: https://prometheus-community.github.io/helm-charts
   chart: kube-prometheus-stack
+  # Mudou a versão ou as regras (defaultRules, kubeScheduler...)? Rode make prometheus-alerts.
   version: 82.18.0
   targetNamespace: observability
   createNamespace: false
@@ -13,7 +14,7 @@ spec:
   valuesContent: |-
     grafana:
       podAnnotations:
-        gielinor.felipe/observability-config: orca-ops-repeat-24h
+        gielinor.felipe/observability-config: prometheus-alerts
       service:
         type: ClusterIP
       ingress:
@@ -92,7 +93,7 @@ spec:
             global:
               enabled: true
         # Regras de alerta, o canal do Telegram e o webhook do bot Ops vêm de ConfigMaps e
-        # Secrets com o rótulo grafana_alert (mapa-do-acerto-alerts.yaml,
+        # Secrets com o rótulo grafana_alert (mapa-do-acerto-alerts.yaml, prometheus-alerts.yaml,
         # grafana-telegram-secrets.yaml e grafana-orca-ops-secrets.yaml), carregados na
         # subida como os dashboards.
         alerts:
@@ -146,6 +147,22 @@ spec:
                   storage: 20Gi
 
     alertmanager:
+      enabled: false
+
+    # Os alertas chegam ao Telegram pelo Grafana (prometheus-alerts.yaml), sem Alertmanager.
+    # Estas duas regras só fazem sentido com um Alertmanager recebendo os alertas.
+    defaultRules:
+      disabled:
+        PrometheusNotConnectedToAlertmanagers: true
+        Watchdog: true
+
+    # No K3s o scheduler, o controller-manager e o kube-proxy rodam dentro do processo do k3s,
+    # sem pod nem alvo de scrape próprio: os monitores do chart só geravam *Down permanentes.
+    kubeScheduler:
+      enabled: false
+    kubeControllerManager:
+      enabled: false
+    kubeProxy:
       enabled: false
 
     prometheus-node-exporter:

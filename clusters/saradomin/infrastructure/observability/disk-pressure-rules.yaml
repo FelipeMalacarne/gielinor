@@ -1,3 +1,4 @@
+# O Grafana avisa por estas regras via prometheus-alerts.yaml: mudou aqui, rode make prometheus-alerts.
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
