@@ -1,0 +1,60 @@
+# Volumes em ZFS no saradomin
+
+O [OpenEBS ZFS LocalPV](https://github.com/openebs/zfs-localpv) cria cada PVC como um dataset ZFS
+filho do pool da classe, com cota, expansão online e snapshots. Ele substitui o `local-path`, que
+só cria diretórios no disco do nó (FEL-159). Os pools são do host e saem do nix-config:
+`docs/saradomin-zfs.md` lá.
+
+| Classe | Pool pai | recordsize | Uso |
+| -- | -- | -- | -- |
+| `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant |
+| `ssd-db` | `rpool/k8s` | 16k | O Postgres do CNPG |
+| `hdd` | `media/k8s` | 1M | O `media-library`, no HD USB |
+
+Todas usam `Retain`, `refquota`, `WaitForFirstConsumer` e expansão. Com `Retain`, apagar o PVC não
+apaga o dataset: o PV fica `Released` e o dado continua no pool até alguém apagar o PV e o
+`ZFSVolume` dele. A `hdd` tem `shared: "yes"`, porque todos os apps de mídia montam o mesmo volume.
+
+O `rpool` só existe depois do reinstall da fase 3 do runbook. Até lá, um PVC na `ssd` ou na
+`ssd-db` fica `Pending`.
+
+## O userland do ZFS
+
+A imagem `openebs/zfs-driver` não traz o `zfs`. O DaemonSet monta o `/` do host em `/host` e põe em
+`/sbin/zfs` um wrapper (ConfigMap `openebs-zfspv-bin`) que faz `chroot /host` e roda `/sbin/zfs`,
+`/usr/sbin/zfs` ou o `zfs.bin` dos values. O NixOS não tem os dois primeiros, então `zfs.bin` aponta
+para `/run/current-system/sw/bin/zfs`. Assim o driver usa o mesmo userland do módulo do kernel do
+host (2.4.4 hoje), sem risco de versão diferente. O `/dev/zfs` chega pelo `/dev` do host, montado
+no container.
+
+O driver só executa `zfs`, nunca `zpool`. Os datasets nascem com `mountpoint=legacy` e são montados
+com `mount -t zfs` de dentro do container, no diretório do kubelet (`/var/lib/kubelet`, o do K3s).
+
+## Snapshots
+
+O snapshot-controller (`snapshot-controller.yaml`) traz os CRDs `snapshot.storage.k8s.io` na
+versão dele, e a `VolumeSnapshotClass` `zfs` é a padrão. O chart do OpenEBS também traz um
+snapshot-controller e CRDs, de uma versão anterior; os dois ficam desligados nos values.
+
+```yaml
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: <pvc>-<data>
+spec:
+  source:
+    persistentVolumeClaimName: <pvc>
+```
+
+O snapshot vira um `zfs snapshot` do dataset. O sanoid do host também tira snapshots diários do
+`rpool/k8s`, recursivos, fora do Kubernetes.
+
+## Conferir
+
+```sh
+kubectl --context=saradomin -n storage get pods
+kubectl --context=saradomin get zfsnodes.zfs.openebs.io -n storage -o yaml
+kubectl --context=saradomin get storageclass
+```
+
+O `ZFSNode` do saradomin lista os pools que o driver enxerga.

@@ -1,0 +1,47 @@
+# Nenhuma é a padrão ainda: o local-path continua padrão até a fase 4 da FEL-159, e o
+# rpool só existe depois do reinstall. A cota é refquota: os snapshots não contam nela.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ssd
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: rpool/k8s
+  fstype: zfs
+  recordsize: 128k
+  quotatype: refquota
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
+---
+# O Postgres do CNPG: recordsize perto da página de 8k do Postgres.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ssd-db
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: rpool/k8s
+  fstype: zfs
+  recordsize: 16k
+  quotatype: refquota
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
+---
+# A mídia, no HD USB. `shared` deixa vários pods montarem o mesmo volume: sem ele, o
+# driver recusa a segunda montagem do media-library.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: hdd
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: media/k8s
+  fstype: zfs
+  recordsize: 1M
+  quotatype: refquota
+  shared: "yes"
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
