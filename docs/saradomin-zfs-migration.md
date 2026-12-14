@@ -208,6 +208,7 @@ k() { sudo k3s kubectl "$@"; }
 k get pvc -A -o yaml | sudo tee /mnt/staging/k8s/pvcs.yaml >/dev/null
 k get pv -o yaml | sudo tee /mnt/staging/k8s/pvs.yaml >/dev/null
 k -n storage get zfsvolumes.zfs.openebs.io -o yaml | sudo tee /mnt/staging/k8s/zfsvolumes.yaml >/dev/null
+sudo chmod 0644 /mnt/staging/k8s/*.yaml
 sudo grep -c 'kind: PersistentVolumeClaim' /mnt/staging/k8s/pvcs.yaml
 ```
 
@@ -266,10 +267,14 @@ export SOPS_AGE_KEY_FILE=<a chave age>
 kc() { kubectl --context=saradomin "$@"; }
 render() { kustomize build --enable-alpha-plugins --enable-exec "clusters/saradomin/$1"; }
 work=$(mktemp -d)
-for f in pvcs pvs zfsvolumes; do ssh saradomin sudo cat "/mnt/staging/k8s/$f.yaml" > "$work/$f.yaml"; done
+# Sem sudo: o ssh não tem terminal para a senha. A fase 2 grava esses arquivos legíveis (0644).
+for f in pvcs pvs zfsvolumes; do ssh saradomin cat "/mnt/staging/k8s/$f.yaml" > "$work/$f.yaml"; done
+for f in pvcs pvs zfsvolumes; do test -s "$work/$f.yaml" || echo "VAZIO $f"; done
 render "" > "$work/render.yaml"
 yq 'select(.kind == "Namespace")' "$work/render.yaml" | kc apply -f -
 ```
+
+Siga só se nenhum `VAZIO` apareceu.
 
 ### 4.3.1 O OpenEBS
 
@@ -354,8 +359,12 @@ render infrastructure/cert-manager | kc apply -f -
 render infrastructure/cnpg | kc apply -f -
 kc wait --for=create --timeout=10m crd/clusters.postgresql.cnpg.io crd/objectstores.barmancloud.cnpg.io crd/certificates.cert-manager.io
 render infrastructure/cert-manager | kc apply -f -
+kc -n databases wait --for=create --timeout=10m deploy/cloudnative-pg deploy/plugin-barman-cloud
 kc -n databases rollout status deploy/cloudnative-pg --timeout=10m
 kc -n databases rollout status deploy/plugin-barman-cloud --timeout=10m
+# O mesa-db-secret, do role mesa, vem de apps/mesa, não de apps/postgres: sem ele o CNPG não
+# cria o role, e o banco mesa não fica APPLIED.
+yq 'select(.kind == "Secret" and .metadata.namespace == "databases")' "$work/render.yaml" | kc apply -f -
 render apps/postgres | kc apply -f -
 kc -n databases wait --for=condition=Ready --timeout=15m cluster/postgres-main
 kc -n databases get pvc,databases.postgresql.cnpg.io
@@ -389,9 +398,11 @@ para `/data/rustfs` no host, ou um Job como os de 4.3.3 para um PVC.
 make bootstrap-argocd CLUSTER=saradomin AGE_KEY_FILE="$SOPS_AGE_KEY_FILE"
 ```
 
-O alvo aplica o render inteiro e depois o `saradomin-root`. No cluster novo, o `apply` pode falhar com
-`no matches for kind` enquanto os HelmCharts (Argo CD, Traefik, Tailscale, kube-prometheus-stack)
-ainda instalam os CRDs deles. Espere e rode o mesmo comando de novo; ele é idempotente.
+O alvo aplica o render inteiro e depois o `saradomin-root`. No cluster novo, o `apply` lista erros
+`no matches for kind` para os tipos cujos CRDs os HelmCharts (Argo CD, Traefik, Tailscale,
+kube-prometheus-stack) ainda instalam. O alvo segue mesmo assim, e o `saradomin-root` aplica o que
+faltou quando os CRDs existirem. Se o `saradomin-root` não ficar `Synced`, rode o mesmo comando de
+novo; ele é idempotente.
 
 Confira:
 
