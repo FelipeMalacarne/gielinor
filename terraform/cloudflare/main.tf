@@ -327,6 +327,19 @@ resource "cloudflare_dns_record" "whoami_saradomin_dns" {
   comment = "[terraform] saradomin whoami"
 }
 
+# Nomes internos da saradomin no DNS público, no lugar do split-horizon do AdGuard. Aponta
+# para o IP da saradomin na LAN; fora de casa, a tailnet chega nele pela rota 10.10.0.10/32.
+# Sem proxy: a Cloudflare não alcança um IP privado. O whoami acima, explícito, vence o curinga.
+resource "cloudflare_dns_record" "saradomin_wildcard_dns" {
+  zone_id = var.zone_id
+  name    = "*.saradomin.${var.zone}"
+  content = "10.10.0.10"
+  type    = "A"
+  ttl     = 1
+  proxied = false
+  comment = "[terraform] saradomin nomes internos (IP da LAN)"
+}
+
 resource "cloudflare_dns_record" "openclaw_saradomin_dns" {
   zone_id = var.zone_id
   name    = "claw.${var.zone}"
