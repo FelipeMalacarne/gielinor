@@ -36,7 +36,7 @@ api:
     limits:
       memory: 256Mi
   persistence:
-    storageClass: local-path
+    storageClass: ssd
 
 dataPlane:
   mode: in-cluster

@@ -68,4 +68,4 @@ spec:
 
   storage:
     size: 20Gi
-    storageClass: local-path
+    storageClass: ssd-db

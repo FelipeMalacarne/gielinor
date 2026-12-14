@@ -9,11 +9,13 @@ só cria diretórios no disco do nó (FEL-159). Os pools são do host e saem do 
 | -- | -- | -- | -- |
 | `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant |
 | `ssd-db` | `rpool/k8s` | 16k | O Postgres do CNPG |
+| `ssd-shared` | `rpool/k8s` | 128k | Um volume que vários pods montam: o cache do jogo do Chronicle |
 | `hdd` | `media/k8s` | 1M | O `media-library`, no HD USB |
 
 Todas usam `Retain`, `refquota`, `WaitForFirstConsumer` e expansão. Com `Retain`, apagar o PVC não
 apaga o dataset: o PV fica `Released` e o dado continua no pool até alguém apagar o PV e o
-`ZFSVolume` dele. A `hdd` tem `shared: "yes"`, porque todos os apps de mídia montam o mesmo volume.
+`ZFSVolume` dele. A `hdd` e a `ssd-shared` têm `shared: "yes"`, porque vários pods montam o mesmo
+volume.
 
 O `rpool` só existe depois do reinstall da fase 3 do runbook. Até lá, um PVC na `ssd` ou na
 `ssd-db` fica `Pending`.

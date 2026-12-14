@@ -54,7 +54,7 @@ Deployments: eles não têm a etiqueta dele. O que é do cluster está aqui:
 | `admission.yaml` | ValidatingAdmissionPolicy: o que a SA `chronicle` escreve em Deployments só pode ser um worker (etiquetas, SA, imagem, `replicas <= 1`, `Recreate`, volumes, nada do host nem de Secrets); o Deployment do próprio app fica fora do alcance dela |
 | `quota.yaml` | ResourceQuota: o app e até 3 workers (700m e 1Gi de requests cada) e 4 Deployments; o servidor lê ela para dizer quantos workers ainda cabem |
 | `networkpolicy.yaml` | os workers não recebem conexão e saem só para o DNS, o servidor e a internet (sem LAN, rede do cluster nem tailnet) |
-| `pvc.yaml` | `microbot-game-cache`, o cache do jogo compartilhado (`local-path`, 2Gi) |
+| `pvc.yaml` | `microbot-game-cache`, o cache do jogo compartilhado (`ssd-shared`, 2Gi) |
 
 ### Ativar (uma vez)
 
