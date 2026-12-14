@@ -61,9 +61,10 @@ the TCP/UDP peer port open to arbitrary peers.
 
 ## Access
 
-Private services use `*.saradomin.ftm.dev.br` as their canonical names. AdGuard Home
-returns the Saradomin LAN address to home clients and the Tailscale-backed
-Traefik address to tailnet clients:
+Private services use `*.saradomin.ftm.dev.br` as their canonical names. The names come
+from public DNS: a Cloudflare wildcard record points them at the Saradomin LAN address
+(`10.10.0.10`), and tailnet clients reach that address through the `10.10.0.10/32` route
+that Saradomin advertises. The home DNS server is Blocky, on the host, which only blocks ads:
 
 - `radarr.saradomin.ftm.dev.br`, `sonarr.saradomin.ftm.dev.br`
 - `prowlarr.saradomin.ftm.dev.br`, `bazarr.saradomin.ftm.dev.br`
@@ -71,7 +72,7 @@ Traefik address to tailnet clients:
 - `seerr.saradomin.ftm.dev.br`, `aerofoil.saradomin.ftm.dev.br`
 - `argocd.saradomin.ftm.dev.br`, `openclaw.saradomin.ftm.dev.br`
 
-The previous `*.saradomin` names remain as compatibility aliases.
+The old short `*.saradomin` names no longer resolve; some Ingresses still list them.
 
 The AeroFoil workload also has a direct LAN `LoadBalancer` on port `8465`. Reserve a stable
 DHCP lease for the Saradomin node and configure CyberFoil with

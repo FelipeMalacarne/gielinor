@@ -4,7 +4,8 @@ O [Glance](https://github.com/glanceapp/glance) é o dashboard inicial do sarado
 `https://glance.saradomin.ftm.dev.br`, no namespace `dashboard`. Fica só pela LAN e pelo
 tailnet: o Ingress existe apenas no entrypoint `websecure` e o nome não está no túnel da
 Cloudflare (`terraform/cloudflare/main.tf`), então não há nada a aplicar no Terraform. O
-AdGuard e o certificado wildcard de `*.saradomin.ftm.dev.br` já cobrem o nome novo.
+registro público `*.saradomin.ftm.dev.br`, que aponta para o IP da LAN (`10.10.0.10`), e o
+certificado wildcard já cobrem o nome novo.
 
 O Glance não tem login próprio aqui, como os outros painéis internos; quem chega nele
 já está na LAN ou no tailnet. Não usa secrets cifrados.
@@ -29,8 +30,9 @@ já está na LAN ou no tailnet. Não usa secrets cifrados.
 - **Alertas** e **Pods com problema**: o Alertmanager está desligado, então os alertas vêm
   de `/api/v1/alerts` do próprio Prometheus (só os disparados, sem o `Watchdog`); os pods são
   os `Pending`/`Failed`/`Unknown` e os containers em `CrashLoopBackOff` ou com erro de imagem.
-- **Serviços**: monitor checado direto nos Services do cluster (o pod não resolve
-  `*.saradomin.ftm.dev.br`). O qBittorrent fica só nos favoritos, porque a NetworkPolicy dele
+- **Serviços**: monitor checado direto nos Services do cluster, sem passar pelo Traefik. O
+  Blocky, o DNS da casa, roda no host: o check vai em `10.10.0.10:4000/metrics`, e o card abre
+  o dashboard dele no Grafana. O qBittorrent fica só nos favoritos, porque a NetworkPolicy dele
   libera a Web UI apenas para Sonarr, Radarr e Traefik.
 - **Favoritos** do saradomin, do zamorak e dos painéis de fora (GitHub, Cloudflare, Tailscale,
   Oracle Cloud).

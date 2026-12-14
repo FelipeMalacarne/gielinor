@@ -14,7 +14,7 @@ spec:
   valuesContent: |-
     grafana:
       podAnnotations:
-        gielinor.felipe/observability-config: prometheus-alerts
+        gielinor.felipe/observability-config: blocky-dashboard
       service:
         type: ClusterIP
       ingress:
@@ -129,6 +129,16 @@ spec:
               - action: replace
                 targetLabel: cluster
                 replacement: saradomin
+        # Alvos fora do cluster. O scrapeClasses não vale aqui, então o label cluster vai no alvo.
+        # O Blocky (DNS da casa) roda no host; o firewall do saradomin libera a porta 4000 só
+        # para a rede de pods.
+        additionalScrapeConfigs:
+          - job_name: blocky
+            static_configs:
+              - targets:
+                  - 10.10.0.10:4000
+                labels:
+                  cluster: saradomin
         # 2026-11-29: requests no uso de 14 dias (p95 146m / 1185Mi, pico de memória 1624Mi); sem limite de CPU.
         resources:
           requests:

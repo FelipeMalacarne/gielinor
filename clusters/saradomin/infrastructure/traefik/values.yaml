@@ -23,9 +23,10 @@ spec:
         allowCrossNamespace: false
       kubernetesIngress:
         enabled: true
+        # O status dos Ingress mostra o IP da LAN (10.10.0.10), do ServiceLB em lan-service.yaml.
         publishedService:
           enabled: true
-          pathOverride: networking/traefik
+          pathOverride: networking/traefik-lan
 
     logs:
       general:
@@ -60,14 +61,13 @@ spec:
         expose:
           default: true
 
+    # ClusterIP: o túnel da Cloudflare usa traefik.networking.svc.cluster.local:80. A LAN entra
+    # pelo traefik-lan (lan-service.yaml), e a tailnet chega no mesmo IP pela rota 10.10.0.10/32.
     service:
       enabled: true
       single: true
-      type: LoadBalancer
-      annotations:
-        tailscale.com/hostname: traefik
       spec:
-        loadBalancerClass: tailscale
+        type: ClusterIP
 
     # 2026-11-29: requests no uso de 14 dias (p95 2m / 54Mi, pico de memória 129Mi); sem limite de CPU.
     resources:

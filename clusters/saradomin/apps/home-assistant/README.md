@@ -2,16 +2,16 @@
 
 O [Home Assistant](https://www.home-assistant.io) roda em `https://home.saradomin.ftm.dev.br`, no
 namespace `automation`. Fica só pela LAN e pelo tailnet: o Ingress existe apenas no entrypoint
-`websecure`, e o nome não está no túnel da Cloudflare (`terraform/cloudflare/main.tf`). O AdGuard e
-o certificado wildcard de `*.saradomin.ftm.dev.br` já cobrem o nome. O login é o do próprio Home
-Assistant.
+`websecure`, e o nome não está no túnel da Cloudflare (`terraform/cloudflare/main.tf`). O registro
+público `*.saradomin.ftm.dev.br`, que aponta para o IP da LAN, e o certificado wildcard já cobrem o
+nome. O login é o do próprio Home Assistant.
 
 ## Rede do host
 
 O pod roda com `hostNetwork`, porque o pacote do Wake-on-LAN é broadcast e não sai da rede de pods.
 Com isso, a porta 8123 fica no próprio saradomin, e o firewall do NixOS bloqueia o Traefik. O
 `hosts/saradomin/settings.nix` do nix-config libera a porta só para a rede de pods (`10.42.0.0/16`),
-como faz com a interface do AdGuard. Sem essa regra, o Ingress responde 504.
+como faz com as métricas do Blocky. Sem essa regra, o Ingress responde 504.
 
 ## Configuração
 
