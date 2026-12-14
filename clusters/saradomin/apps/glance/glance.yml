@@ -2,8 +2,8 @@
 # O kustomization gera o ConfigMap com hash no nome, então qualquer mudança aqui
 # reinicia o pod no próximo sync do Argo CD.
 #
-# Tudo que é do cluster é lido por dentro: os checks do monitor vão direto nos Services
-# (o pod não resolve *.saradomin.ftm.dev.br) e os widgets "custom-api" consultam o
+# Tudo que é do cluster é lido por dentro: os checks do monitor vão direto nos Services,
+# sem passar pelo Traefik, e os widgets "custom-api" consultam o
 # Prometheus do saradomin, que também recebe as métricas do zamorak (label `cluster`).
 # O `url` de cada serviço é só o link que abre no navegador.
 server:
@@ -341,10 +341,12 @@ pages:
                 url: https://grafana.saradomin.ftm.dev.br
                 check-url: http://kube-prometheus-stack-grafana.observability.svc:80/api/health
                 icon: di:grafana
-              - title: AdGuard Home
-                url: https://adguard.saradomin.ftm.dev.br
-                check-url: http://adguard-home.networking.svc:3000/
-                icon: di:adguard-home
+              # O Blocky roda no host, fora do cluster: o check vai nas métricas dele, que o
+              # firewall do saradomin libera para a rede de pods, e o link abre o dashboard no Grafana.
+              - title: Blocky
+                url: https://grafana.saradomin.ftm.dev.br/d/blocky-dns
+                check-url: http://10.10.0.10:4000/metrics
+                icon: di:blocky
 
       - size: small
         widgets:

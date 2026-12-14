@@ -2,8 +2,8 @@
 
 cert-manager issues a public wildcard certificate for
 `*.saradomin.ftm.dev.br` through a Cloudflare DNS-01 challenge. The internal
-services remain private; only temporary `_acme-challenge` TXT records are
-published.
+services remain private: the public `*.saradomin.ftm.dev.br` record points at the
+LAN address, and the challenge only adds temporary `_acme-challenge` TXT records.
 
 ## Cloudflare token
 

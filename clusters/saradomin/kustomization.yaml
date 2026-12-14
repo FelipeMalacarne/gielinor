@@ -9,7 +9,6 @@ resources:
   - infrastructure/cert-manager
   - infrastructure/intel-gpu
   - infrastructure/observability
-  - infrastructure/adguard-home-dashboard
   - infrastructure/whoami
   - infrastructure/tailscale
   - infrastructure/cloudflared
