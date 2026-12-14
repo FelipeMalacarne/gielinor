@@ -16,8 +16,7 @@ já está na LAN ou no tailnet. Não usa secrets cifrados.
 - **Clima** de Erechim (Open-Meteo) e **mercado**: MUND11 e dólar em reais, pelo Yahoo
   Finance. Para trocar o ativo (por exemplo pelo `VT`), use o símbolo do Yahoo; os da B3
   levam `.SA`, como `MUND11.SA`.
-- **Relógio**, **calendário** e **server-stats**: CPU (load average), memória, temperatura e o
-  uso do disco do `/data` do host, montado só leitura no pod.
+- **Relógio**, **calendário** e **server-stats**: CPU (load average), memória e temperatura.
 - **Pendências**: um to-do salvo no navegador (localStorage), não no cluster.
 - **Clusters**: saradomin e zamorak lado a lado, numa consulta só ao Prometheus daqui
   (o zamorak manda as métricas por remote write, com o label `cluster`): CPU, memória, disco
@@ -74,9 +73,9 @@ Os widgets `custom-api` usam templates Go; um erro neles aparece dentro do próp
 derruba o Glance. A referência das funções está em
 [docs/custom-api.md](https://github.com/glanceapp/glance/blob/main/docs/custom-api.md).
 
-## Disco novo
+## Disco
 
-O server-stats mostra o disco montado em `/data` no host. Se um disco novo passar a ser o
-`/data`, ele aparece sem mudança aqui. Se for montado em outro caminho (por exemplo
-`/mnt/exos`), adicione um `hostPath` somente leitura no `deployment.yaml`, montado no mesmo
-caminho, e o mesmo caminho em `mountpoints` no `glance.yml`, com `hide: false`.
+O server-stats não mostra disco. Ele mostrava o `/data` do host, que saiu para o volume
+`media-library` do namespace `media` na FEL-159; um pod daqui não monta um PVC de outro
+namespace. Para mostrar um disco do host, adicione um `hostPath` somente leitura no
+`deployment.yaml` e o mesmo caminho em `mountpoints` no `glance.yml`, com `hide: false`.

@@ -1,0 +1,18 @@
+# A biblioteca de mídia, no pool media do HD USB (classe hdd). Downloads, filmes, séries e o
+# Switch ficam num volume só, nos mesmos caminhos do antigo hostPath /data: o hardlink de
+# /data/downloads para /data/media só funciona dentro de um mesmo filesystem.
+# A classe hdd é shared: todos os apps de mídia montam este volume ao mesmo tempo.
+# Como os dados vieram do /data: docs/saradomin-zfs-migration.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: media-library
+  labels:
+    app.kubernetes.io/part-of: media-stack
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: hdd
+  resources:
+    requests:
+      storage: 3Ti

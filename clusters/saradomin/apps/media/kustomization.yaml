@@ -4,6 +4,7 @@ kind: Kustomization
 namespace: media
 
 resources:
+  - media-library.yaml
   - buildarr-config.yaml
   - buildarr.yaml
   - recyclarr.yaml

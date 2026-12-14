@@ -1,0 +1,59 @@
+# Copia o /data do host para o volume media-library, uma vez, na fase 1 da FEL-159.
+# Fica fora de qualquer kustomization: aplique à mão, com os apps de mídia parados.
+# Passo a passo: ../saradomin-zfs-migration.md.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: media-library-copy
+  namespace: media
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/hostname: saradomin
+      containers:
+        - name: rsync
+          image: alpine:3.23.8
+          command:
+            - sh
+            - -euc
+            - |
+              apk add --no-cache rsync findutils coreutils
+              # /data/rustfs é do RustFS, que não muda nesta fase.
+              rsync -aHAX --numeric-ids --exclude=/rustfs/ --info=stats2 /src/ /dst/
+
+              echo "== segunda passada: não pode listar nada"
+              rsync -aHAXn --numeric-ids --exclude=/rustfs/ --itemize-changes /src/ /dst/ > /tmp/check
+              if [ -s /tmp/check ]; then head -n 50 /tmp/check; exit 1; fi
+
+              echo "== arquivos com mais de um link (hardlinks)"
+              src=$(find /src -path /src/rustfs -prune -o -type f -links +1 -print | wc -l)
+              dst=$(find /dst -type f -links +1 | wc -l)
+              echo "src=$src dst=$dst"
+              [ "$src" -eq "$dst" ]
+
+              echo "== uso, contando cada hardlink uma vez"
+              du -sh --exclude=rustfs /src /dst
+              echo COPY-OK
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          volumeMounts:
+            - name: data-host
+              mountPath: /src
+              readOnly: true
+            - name: media-library
+              mountPath: /dst
+      volumes:
+        - name: data-host
+          hostPath:
+            path: /data
+            type: Directory
+        - name: media-library
+          persistentVolumeClaim:
+            claimName: media-library

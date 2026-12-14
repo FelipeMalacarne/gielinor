@@ -83,9 +83,8 @@ spec:
               mountPath: /tmp
       volumes:
         - name: files
-          hostPath:
-            path: /data
-            type: Directory
+          persistentVolumeClaim:
+            claimName: media-library
         - name: application-data
           persistentVolumeClaim:
             claimName: filebrowser-data

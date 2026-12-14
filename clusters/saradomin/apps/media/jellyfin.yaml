@@ -213,6 +213,7 @@ spec:
               mountPath: /cache
             - name: media
               mountPath: /data
+              subPath: media
               readOnly: true
       volumes:
         - name: config
@@ -225,9 +226,8 @@ spec:
           emptyDir:
             sizeLimit: 20Gi
         - name: media
-          hostPath:
-            path: /data/media
-            type: Directory
+          persistentVolumeClaim:
+            claimName: media-library
 ---
 apiVersion: v1
 kind: Service
