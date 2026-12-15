@@ -62,8 +62,8 @@ Para voltar, reverta o PR A. Nenhum volume usa as classes ainda.
 ### 1.4 Copiar o `/data` para o `media-library` (PR B)
 
 O `/data` do host tem `downloads`, `media` e `switch`, cerca de 261 GB em 14/12, e o `rustfs`, que
-fica onde está nesta fase. Os arquivos de `media` são hardlinks dos de `downloads`, então a cópia
-é uma passada só, com `-H`, enquanto nada escreve.
+fica onde está nesta fase e não é copiado (ver 2.4). Os arquivos de `media` são hardlinks dos de
+`downloads`, então a cópia é uma passada só, com `-H`, enquanto nada escreve.
 
 1. Pause o Argo CD ([acima](#pausar-e-retomar-o-argo-cd)).
 2. Pare quem monta o `/data`:
@@ -210,13 +210,9 @@ toca. O `zfsvolumes.yaml` e o `pvs.yaml` são o que liga o dataset ao PVC de nov
 
 ### 2.4 O RustFS
 
-Enquanto o RustFS guardar os objetos no hostPath `/data/rustfs`, o reinstall os apaga. Se ele ainda
-estiver no hostPath, copie (ele já foi parado em 2.1):
+O `/data/rustfs` não vai para o staging. Nenhum app usa o RustFS ainda, então não há objeto a
+guardar: o reinstall apaga o diretório, e na fase 4 o RustFS volta vazio num PVC próprio na `ssd`
+(PR C).
 
-```sh
-sudo rsync -aHAX --numeric-ids /data/rustfs /mnt/staging/ &&
-  sudo rsync -aHAXn --numeric-ids --itemize-changes /data/rustfs /mnt/staging/
-```
-
-A segunda linha não pode listar nada. Depois siga o runbook: o estado do host, o home e o
-`/var/lib/rancher/k3s/storage` em `/mnt/staging/pvcs/`.
+Depois siga o runbook: o estado do host, o home e o `/var/lib/rancher/k3s/storage` em
+`/mnt/staging/pvcs/`.
