@@ -17,23 +17,6 @@ reclaimPolicy: Retain
 allowVolumeExpansion: true
 volumeBindingMode: WaitForFirstConsumer
 ---
-# A ssd fora dos snapshots: métricas e logs, que nunca voltam de um snapshot. O rpool/k8s-nosnap
-# fica fora do sanoid e do syncoid, com cota própria (80G), então o que o Prometheus e o Loki
-# reescrevem não ocupa snapshot nem a cota do rpool/k8s.
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: ssd-nosnap
-provisioner: zfs.csi.openebs.io
-parameters:
-  poolname: rpool/k8s-nosnap
-  fstype: zfs
-  recordsize: 128k
-  quotatype: refquota
-reclaimPolicy: Retain
-allowVolumeExpansion: true
-volumeBindingMode: WaitForFirstConsumer
----
 # O Postgres do CNPG: recordsize perto da página de 8k do Postgres.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
