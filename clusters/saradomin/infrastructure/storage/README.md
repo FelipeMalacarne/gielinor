@@ -54,16 +54,22 @@ O snapshot vira um `zfs snapshot` do dataset. O sanoid do host também tira snap
 ## Cota e snapshots
 
 A `refquota` de cada volume não conta os snapshots dele: um volume cheio de 20Gi continua
-gravando mesmo com snapshots antigos. A `quota=200G` do `rpool/k8s`, que vem do nix-config, conta
-tudo abaixo dele, inclusive os snapshots dos filhos. Os pedidos dos volumes no SSD somam cerca de
-176Gi na fase 4, e os sete snapshots diários seguram o que o Prometheus e o Loki reescrevem, que
-pode chegar a dezenas de GB. Quando o `rpool/k8s` enche, todos os volumes da `ssd`, da `ssd-db` e
-da `ssd-shared` param de gravar juntos, mesmo abaixo da própria cota. O tamanho da cota e a
-retenção do sanoid ainda vão ser decididos no nix-config (FEL-159). Para acompanhar:
+gravando mesmo com snapshots antigos. A `quota=300G` do `rpool/k8s`, que vem do nix-config, conta
+tudo abaixo dele, inclusive os snapshots dos filhos. Quando o `rpool/k8s` enche, todos os volumes
+da `ssd`, da `ssd-db` e da `ssd-shared` param de gravar juntos, mesmo abaixo da própria cota.
+
+Os pedidos dos volumes no SSD somam cerca de 176Gi na fase 4. O Prometheus e o Loki ficam na
+`ssd`, com snapshots, por simplicidade: um dataset só e uma cota só. Os sete snapshots diários
+seguram o que os dois reescrevem, que pode chegar a dezenas de GB; a folga até os 300G é para
+isso. A cota não reserva espaço, e sobe online quando apertar:
 
 ```sh
 ssh saradomin zfs list -o name,used,usedbysnapshots,quota -r -d 1 rpool/k8s
+ssh -t saradomin sudo zfs set quota=<novo> rpool/k8s
 ```
+
+Ponha o mesmo valor no layout do nix-config (`hosts/saradomin/zfs-disk.nix`), senão um reinstall
+volta à cota antiga.
 
 ## Conferir
 

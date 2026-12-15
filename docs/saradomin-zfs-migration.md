@@ -288,10 +288,12 @@ kc -n storage wait --for=create --timeout=10m daemonset/zfs-localpv-node
 kc -n storage rollout status daemonset/zfs-localpv-node --timeout=10m
 kc -n storage get zfsnodes.zfs.openebs.io -o yaml | grep -A8 'pools:'
 kc get storageclass
+ssh saradomin zfs list -o name,quota rpool/k8s media/k8s
 ```
 
 O primeiro `apply` falha na `VolumeSnapshotClass`, porque o CRD ainda não existe; o segundo passa.
-Siga só se o `ZFSNode` lista `rpool` e `media` e a `ssd` é `(default)`. O `local-path` também
+Siga só se o `ZFSNode` lista `rpool` e `media`, a `ssd` é `(default)` e o `zfs list` mostra o
+`rpool/k8s` com `quota` de 300G e o `media/k8s`. O `local-path` também
 aparece como padrão enquanto o K3s rodar o local-storage; os PVCs do repositório dizem a classe, e
 o `--disable=local-storage` fica para um PR no nix-config.
 
@@ -347,7 +349,9 @@ Os casos à parte:
   (`prometheus-kube-prometheus-stack-prometheus-db-prometheus-kube-prometheus-stack-prometheus-0`) e o
   do Loki (`storage-loki-0`) saem com o nome que o `volumeClaimTemplate` dá ao pod 0. O StatefulSet
   usa o PVC que já existe com esse nome em vez de criar outro. Sem esses dois, o Prometheus e o Loki
-  começam vazios, o que só perde o histórico.
+  começam vazios, o que só perde o histórico. Os dois ficam na `ssd`, com snapshots, por
+  simplicidade. A `quota=300G` do `rpool/k8s` conta os snapshots, inclusive o que os dois
+  reescrevem; se ela apertar, sobe online com `zfs set quota` (`infrastructure/storage/README.md`).
 - **Charts:** o PVC do Grafana e o `n8n-sandbox-api` levam os rótulos e as anotações
   `meta.helm.sh/*` do staging, e o Helm adota o PVC em vez de recusar. O `n8n-sandbox-api` vai para
   a `ssd-shared`: o chart não deixa trocar o RollingUpdate da API, e na `ssd` o pod novo de cada

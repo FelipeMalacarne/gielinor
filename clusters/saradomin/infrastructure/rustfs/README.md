@@ -38,7 +38,7 @@ objetos só somem quando alguém apaga o PV e o `ZFSVolume` dele. O sanoid do ho
 snapshot diário do `rpool/k8s` e guarda sete.
 
 Para crescer, aumente o `storage` do PVC: a classe tem expansão online. O que ele grava
-conta na cota de 200G do `rpool/k8s`, junto com os outros volumes da `ssd`. Se o RustFS
+conta na cota de 300G do `rpool/k8s`, junto com os outros volumes da `ssd`. Se o RustFS
 virar um depósito grande, o lugar dele é a `hdd`: um PVC novo nela e uma cópia dos objetos,
 com o RustFS parado.
 
