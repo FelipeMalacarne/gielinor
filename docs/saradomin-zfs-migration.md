@@ -134,11 +134,18 @@ fase 4. Rode no saradomin, de um shell com `set -o pipefail`.
 
 ### 2.1 Parar os apps
 
-Pause o Argo CD. Ele fica pausado até o reinstall. Depois pare tudo que escreve no Postgres ou num
-volume:
+Pause o Argo CD. Ele fica pausado até o reinstall. Pausar o `saradomin-root` não pausa as
+Applications filhas: `lastro`, `chronicle` e `mesa` têm sync automático próprio, e o self-heal delas
+desfaria o scale. Pause as três também; com o root pausado, nada reverte o patch. Depois pare tudo
+que escreve no Postgres ou num volume:
 
 ```sh
 k() { sudo k3s kubectl "$@"; }
+k -n argocd get application saradomin-root -o jsonpath='{.spec.syncPolicy.automated}{"\n"}'
+for app in lastro chronicle mesa; do
+  k -n argocd patch application "$app" --type merge -p '{"spec":{"syncPolicy":{"automated":null}}}'
+done
+k -n argocd get applications -o custom-columns=NAME:.metadata.name,AUTO:.spec.syncPolicy.automated
 for ns in automation chronicle lastro security media n8n-sandbox dashboard object-storage; do
   k -n "$ns" scale deploy,statefulset --all --replicas=0
 done
@@ -147,10 +154,25 @@ k -n databases scale deploy mesa --replicas=0
 k -n observability scale deploy kube-prometheus-stack-operator --replicas=0
 k -n observability scale deploy,statefulset --all --replicas=0
 k get pods -A | grep -v -E 'kube-system|argocd|storage|databases|cert-manager|networking|tailscale'
+# O grep acima pula o databases, onde a mesa roda: confira à parte.
+k -n databases get pods
 ```
 
-Siga quando o último comando listar só pods `Completed` ou nenhum. O `postgres-main` continua no ar
-para o dump.
+Siga só se a primeira linha sair vazia (o root pausado), todas as Applications mostrarem `<none>`
+em `AUTO`, o grep listar só pods `Completed` ou nenhum e o `databases` não tiver pod `mesa-`. O
+`postgres-main` continua no ar para o dump, com o operador do CNPG e o plugin.
+
+Não há retomada nesta fase: o bootstrap da fase 4 recria o root e as filhas com o sync automático.
+Para desistir antes do reinstall, devolva o `automated` às três e retome o root:
+
+```sh
+for app in lastro chronicle mesa; do
+  k -n argocd patch application "$app" --type merge \
+    -p '{"spec":{"syncPolicy":{"automated":{"prune":true,"selfHeal":true}}}}'
+done
+```
+
+e depois o patch de retomada do root ([acima](#pausar-e-retomar-o-argo-cd)).
 
 ### 2.2 O dump do Postgres
 
