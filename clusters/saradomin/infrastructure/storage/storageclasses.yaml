@@ -32,8 +32,8 @@ reclaimPolicy: Retain
 allowVolumeExpansion: true
 volumeBindingMode: WaitForFirstConsumer
 ---
-# A ssd com `shared: "yes"`, para um volume que vários pods montam ao mesmo tempo: o cache do
-# jogo do Chronicle. Sem isso, o driver recusa a segunda montagem.
+# A ssd com `shared: "yes"`, para qualquer volume que vários pods montam ao mesmo tempo, como o
+# cache do jogo do Chronicle. Sem isso, o driver recusa a segunda montagem.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

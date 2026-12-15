@@ -9,7 +9,7 @@ A numeração das fases é a do runbook.
 | -- | -- | -- |
 | A: OpenEBS e classes | Fase 1, depois do passo 1.3 (pool `media` criado) | `infrastructure/storage`: OpenEBS ZFS LocalPV, as classes `ssd`, `ssd-db` e `hdd`, o snapshot-controller |
 | B: `media-library` | Fase 1, passo 1.4 | O PVC `media-library` na `hdd`, os apps de mídia nele, o filebrowser no namespace `media` |
-| C: PVCs nas classes novas | Fase 4, depois do reinstall | Todos os PVCs na `ssd`, na `ssd-db` ou na `ssd-shared`, a `ssd` como padrão e o WAL do Postgres numa pasta nova |
+| C: PVCs nas classes novas | Fase 4, depois do reinstall | Todos os PVCs na `ssd`, na `ssd-db` ou na `ssd-shared`, a `ssd` como padrão, o RustFS num PVC e o WAL do Postgres numa pasta nova |
 
 Cada merge na `main` é um deploy: o `saradomin-root` sincroniza sozinho. Faça cada merge só na
 hora do passo dele, com o OK do Felipe.
@@ -388,9 +388,9 @@ banco batem. Se a fase 2 listou o banco `app` com tabelas, restaure-o igual, com
 
 ### 4.3.5 O RustFS
 
-Se o RustFS ainda estava no hostPath, o `/data/rustfs` sumiu com o SSD. Antes do bootstrap, devolva
-`/mnt/staging/rustfs` ao destino decidido para ele (ver o PR B): `sudo rsync -aHAX --numeric-ids`
-para `/data/rustfs` no host, ou um Job como os de 4.3.3 para um PVC.
+Nada a fazer: o RustFS volta vazio, sem staging (ver 2.4). O PVC `rustfs-data`, na `ssd` com 50Gi,
+não está no `pvcs.yaml` da fase 2, então o `restore-pvcs.sh` não o gera; o bootstrap o cria vazio
+e o init container dá o volume ao usuário do RustFS.
 
 ### 4.3.6 O bootstrap
 

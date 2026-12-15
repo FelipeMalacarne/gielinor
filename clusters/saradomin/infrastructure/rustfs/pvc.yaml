@@ -1,0 +1,17 @@
+# Os objetos do RustFS, num dataset de rpool/k8s (classe ssd). Com Retain, apagar o PVC não
+# apaga o dataset. Cresce pelo storage (a classe tem expansão online); se virar depósito grande,
+# o lugar é a hdd. Detalhes: README.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rustfs-data
+  labels:
+    app.kubernetes.io/name: rustfs
+    app.kubernetes.io/part-of: object-storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ssd
+  resources:
+    requests:
+      storage: 50Gi

@@ -7,9 +7,9 @@ só cria diretórios no disco do nó (FEL-159). Os pools são do host e saem do 
 
 | Classe | Pool pai | recordsize | Uso |
 | -- | -- | -- | -- |
-| `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant |
+| `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant, RustFS |
 | `ssd-db` | `rpool/k8s` | 16k | O Postgres do CNPG |
-| `ssd-shared` | `rpool/k8s` | 128k | Um volume que vários pods montam: o cache do jogo do Chronicle |
+| `ssd-shared` | `rpool/k8s` | 128k | Qualquer volume que vários pods montam ao mesmo tempo, como o cache do jogo do Chronicle |
 | `hdd` | `media/k8s` | 1M | O `media-library`, no HD USB |
 
 Todas usam `Retain`, `refquota`, `WaitForFirstConsumer` e expansão. Com `Retain`, apagar o PVC não
