@@ -224,8 +224,10 @@ k get pv -o jsonpath='{range .items[*]}{.spec.local.path}{.spec.hostPath.path} {
 ```
 
 Os PVs do OpenEBS (o `media-library`) saem sem caminho e ficam de fora. Se um volume passa de uns
-80 % do pedido, aumente o `storage` dele no PR C antes do merge: o `restore-pvcs.sh` usa o tamanho do
-render. Se mesmo assim um Job da fase 4 estourar a cota, as classes têm expansão online: aumente o
+80 % do pedido, aumente o tamanho dele no PR C antes do merge: no próprio PVC ou, no Grafana, no
+Prometheus, no Loki e no `n8n-sandbox-api`, nos values do chart (`observability/helmchart.yaml`,
+`observability/loki.yaml`, `apps/n8n-sandbox/values.yaml`). O `restore-pvcs.sh` lê os dois do render.
+Se mesmo assim um Job da fase 4 estourar a cota, as classes têm expansão online: aumente o
 PVC com `kubectl patch` e rode o Job de novo.
 
 O `media-library` não precisa de cópia: o dataset dele já está no pool `media`, que o reinstall não
@@ -282,6 +284,7 @@ Siga só se nenhum `VAZIO` apareceu.
 render infrastructure/storage | kc apply -f -
 kc wait --for=create --timeout=10m crd/zfsvolumes.zfs.openebs.io crd/volumesnapshotclasses.snapshot.storage.k8s.io
 render infrastructure/storage | kc apply -f -
+kc -n storage wait --for=create --timeout=10m daemonset/zfs-localpv-node
 kc -n storage rollout status daemonset/zfs-localpv-node --timeout=10m
 kc -n storage get zfsnodes.zfs.openebs.io -o yaml | grep -A8 'pools:'
 kc get storageclass
@@ -321,9 +324,10 @@ de qualquer pod montar: o dataset novo fica vazio e o antigo continua intacto.
 ### 4.3.3 Os outros volumes
 
 `restore-pvcs.sh` gera, para cada PVC guardado na fase 2, o PVC novo e um Job que copia o
-diretório do `local-path` em `/mnt/staging/pvcs/storage` para ele. A classe vem do render do PR C
-(`ssd`, ou `ssd-shared` no cache do Chronicle); os PVCs de chart e de StatefulSet, que não estão no
-render, vão para a `ssd`. Ficam de fora o Postgres, que volta do dump, e o `media-library`.
+diretório do `local-path` em `/mnt/staging/pvcs/storage` para ele. A classe e o tamanho vêm do render do PR C:
+do próprio PVC ou, no Grafana, no Prometheus, no Loki e no `n8n-sandbox-api`, que não estão no
+render como PVC, dos values do chart. Ficam de fora o Postgres, que volta do dump, e o
+`media-library`.
 
 ```sh
 docs/saradomin-zfs-migration/restore-pvcs.sh "$work/pvcs.yaml" "$work/pvs.yaml" "$work/render.yaml" > "$work/restore.yaml"
@@ -345,7 +349,9 @@ Os casos à parte:
   usa o PVC que já existe com esse nome em vez de criar outro. Sem esses dois, o Prometheus e o Loki
   começam vazios, o que só perde o histórico.
 - **Charts:** o PVC do Grafana e o `n8n-sandbox-api` levam os rótulos e as anotações
-  `meta.helm.sh/*` do staging, e o Helm adota o PVC em vez de recusar.
+  `meta.helm.sh/*` do staging, e o Helm adota o PVC em vez de recusar. O `n8n-sandbox-api` vai para
+  a `ssd-shared`: o chart não deixa trocar o RollingUpdate da API, e na `ssd` o pod novo de cada
+  rollout ficaria preso esperando a montagem do velho. O Grafana fica na `ssd`, com `Recreate`.
 - **filebrowser:** o PVC está no namespace `media` desde o PR B.
 
 ### 4.3.4 O Postgres

@@ -80,6 +80,10 @@ spec:
         enabled: true
         storageClassName: ssd
         size: 5Gi
+      # O zfs-localpv recusa montar duas vezes um volume da ssd: num RollingUpdate, o pod novo
+      # ficaria preso em ContainerCreating esperando o velho, que só sai depois dele.
+      deploymentStrategy:
+        type: Recreate
       sidecar:
         dashboards:
           initDashboards: true

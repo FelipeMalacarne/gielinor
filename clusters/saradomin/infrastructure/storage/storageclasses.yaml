@@ -1,6 +1,6 @@
 # A ssd é a padrão. Todo PVC do repositório diz a classe mesmo assim: enquanto o K3s rodar o
-# local-storage, ele mantém o local-path marcado como padrão também. A cota é refquota: os
-# snapshots não contam nela.
+# local-storage, ele mantém o local-path marcado como padrão também. A cota de cada volume é
+# refquota, que não conta os snapshots dele; a quota do dataset pai (rpool/k8s) conta. Ver README.md.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

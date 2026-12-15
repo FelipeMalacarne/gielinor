@@ -9,7 +9,7 @@ só cria diretórios no disco do nó (FEL-159). Os pools são do host e saem do 
 | -- | -- | -- | -- |
 | `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant, RustFS |
 | `ssd-db` | `rpool/k8s` | 16k | O Postgres do CNPG |
-| `ssd-shared` | `rpool/k8s` | 128k | Qualquer volume que vários pods montam ao mesmo tempo, como o cache do jogo do Chronicle |
+| `ssd-shared` | `rpool/k8s` | 128k | Qualquer volume que vários pods montam ao mesmo tempo: o cache do jogo do Chronicle e o `n8n-sandbox-api`, cujo chart só faz RollingUpdate |
 | `hdd` | `media/k8s` | 1M | O `media-library`, no HD USB |
 
 Todas usam `Retain`, `refquota`, `WaitForFirstConsumer` e expansão. Com `Retain`, apagar o PVC não
@@ -49,7 +49,21 @@ spec:
 ```
 
 O snapshot vira um `zfs snapshot` do dataset. O sanoid do host também tira snapshots diários do
-`rpool/k8s`, recursivos, fora do Kubernetes.
+`rpool/k8s`, recursivos, fora do Kubernetes, e guarda sete.
+
+## Cota e snapshots
+
+A `refquota` de cada volume não conta os snapshots dele: um volume cheio de 20Gi continua
+gravando mesmo com snapshots antigos. A `quota=200G` do `rpool/k8s`, que vem do nix-config, conta
+tudo abaixo dele, inclusive os snapshots dos filhos. Os pedidos dos volumes no SSD somam cerca de
+176Gi na fase 4, e os sete snapshots diários seguram o que o Prometheus e o Loki reescrevem, que
+pode chegar a dezenas de GB. Quando o `rpool/k8s` enche, todos os volumes da `ssd`, da `ssd-db` e
+da `ssd-shared` param de gravar juntos, mesmo abaixo da própria cota. O tamanho da cota e a
+retenção do sanoid ainda vão ser decididos no nix-config (FEL-159). Para acompanhar:
+
+```sh
+ssh saradomin zfs list -o name,used,usedbysnapshots,quota -r -d 1 rpool/k8s
+```
 
 ## Conferir
 
