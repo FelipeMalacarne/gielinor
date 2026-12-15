@@ -7,6 +7,8 @@ resources:
   - argocd
   - infrastructure/traefik
   - infrastructure/cert-manager
+  # Volumes em ZFS (OpenEBS ZFS LocalPV) e snapshots: infrastructure/storage/README.md.
+  - infrastructure/storage
   - infrastructure/intel-gpu
   - infrastructure/observability
   - infrastructure/whoami

@@ -1,0 +1,50 @@
+# OpenEBS ZFS LocalPV: cada PVC vira um dataset ZFS filho do `poolname` da classe.
+# O driver usa o userland do ZFS do host, não um próprio: README.md.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: zfs-localpv
+  namespace: kube-system
+spec:
+  repo: https://openebs.github.io/zfs-localpv
+  chart: zfs-localpv
+  version: 2.11.2
+  targetNamespace: storage
+  createNamespace: false
+  valuesContent: |-
+    # O zfs-node chama o `zfs` por um wrapper que faz chroot no / do host e tenta
+    # /sbin/zfs, /usr/sbin/zfs e por fim este caminho. O NixOS não tem os dois primeiros.
+    zfs:
+      bin: /run/current-system/sw/bin/zfs
+
+    analytics:
+      enabled: false
+
+    # O snapshot-controller e os CRDs de snapshot vêm do snapshot-controller.yaml, na
+    # versão do controller. Os do chart são de uma versão anterior.
+    crds:
+      csi:
+        volumeSnapshots:
+          enabled: false
+
+    zfsController:
+      snapshotController:
+        enabled: false
+      # 2026-12-14: estimativa, vale para cada um dos 4 containers. Rever com 14 dias de uso.
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 256Mi
+
+    zfsNode:
+      # O padrão é /home/keys. Sem volumes cifrados, fica vazio.
+      encrKeysDir: /var/lib/zfs-localpv/keys
+      # 2026-12-14: estimativa, vale para os 2 containers. Rever com 14 dias de uso.
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 256Mi

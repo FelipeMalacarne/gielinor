@@ -1,0 +1,25 @@
+# O snapshot-controller do kubernetes-csi (v8.7.1) com os CRDs snapshot.storage.k8s.io.
+# Serve qualquer driver CSI; a classe do OpenEBS está em volumesnapshotclass.yaml.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: snapshot-controller
+  namespace: kube-system
+spec:
+  repo: https://piraeus.io/helm-charts/
+  chart: snapshot-controller
+  version: 5.4.1
+  targetNamespace: storage
+  createNamespace: false
+  valuesContent: |-
+    # Sem isso, desinstalar o chart apagaria os CRDs e todos os VolumeSnapshots.
+    keepCRDs: true
+
+    controller:
+      # 2026-12-14: estimativa. Rever com 14 dias de uso.
+      resources:
+        requests:
+          cpu: 5m
+          memory: 32Mi
+        limits:
+          memory: 128Mi
