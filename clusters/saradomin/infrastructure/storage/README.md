@@ -7,7 +7,8 @@ só cria diretórios no disco do nó (FEL-159). Os pools são do host e saem do 
 
 | Classe | Pool pai | recordsize | Uso |
 | -- | -- | -- | -- |
-| `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, Prometheus, Loki, n8n, Home Assistant, RustFS |
+| `ssd` | `rpool/k8s` | 128k | A padrão a partir da fase 4: configs, Grafana, n8n, Home Assistant, RustFS |
+| `ssd-nosnap` | `rpool/k8s-nosnap` | 128k | Métricas e logs: o Prometheus e o Loki. Sem snapshot e sem réplica |
 | `ssd-db` | `rpool/k8s` | 16k | O Postgres do CNPG |
 | `ssd-shared` | `rpool/k8s` | 128k | Qualquer volume que vários pods montam ao mesmo tempo: o cache do jogo do Chronicle e o `n8n-sandbox-api`, cujo chart só faz RollingUpdate |
 | `hdd` | `media/k8s` | 1M | O `media-library`, no HD USB |
@@ -17,8 +18,8 @@ apaga o dataset: o PV fica `Released` e o dado continua no pool até alguém apa
 `ZFSVolume` dele. A `hdd` e a `ssd-shared` têm `shared: "yes"`, porque vários pods montam o mesmo
 volume.
 
-O `rpool` só existe depois do reinstall da fase 3 do runbook. Até lá, um PVC na `ssd` ou na
-`ssd-db` fica `Pending`.
+O `rpool` só existe depois do reinstall da fase 3 do runbook. Até lá, um PVC numa classe `ssd*`
+fica `Pending`.
 
 ## O userland do ZFS
 
@@ -49,20 +50,29 @@ spec:
 ```
 
 O snapshot vira um `zfs snapshot` do dataset. O sanoid do host também tira snapshots diários do
-`rpool/k8s`, recursivos, fora do Kubernetes, e guarda sete.
+`rpool/k8s`, recursivos, fora do Kubernetes, e guarda sete. A partir da fase 5 do runbook, o
+syncoid os replica para o `tank`. O `rpool/k8s-nosnap`, pai da `ssd-nosnap`, fica fora dos dois: um
+volume dessa classe não tem snapshot nem réplica, e um defeito no SSD o perde. Só métricas e logs
+vão nela.
 
 ## Cota e snapshots
 
 A `refquota` de cada volume não conta os snapshots dele: um volume cheio de 20Gi continua
-gravando mesmo com snapshots antigos. A `quota=200G` do `rpool/k8s`, que vem do nix-config, conta
-tudo abaixo dele, inclusive os snapshots dos filhos. Os pedidos dos volumes no SSD somam cerca de
-176Gi na fase 4, e os sete snapshots diários seguram o que o Prometheus e o Loki reescrevem, que
-pode chegar a dezenas de GB. Quando o `rpool/k8s` enche, todos os volumes da `ssd`, da `ssd-db` e
-da `ssd-shared` param de gravar juntos, mesmo abaixo da própria cota. O tamanho da cota e a
-retenção do sanoid ainda vão ser decididos no nix-config (FEL-159). Para acompanhar:
+gravando mesmo com snapshots antigos. A `quota` do dataset pai, que vem do nix-config, conta tudo
+abaixo dele, inclusive os snapshots dos filhos. Quando um pai enche, todos os volumes dele param de
+gravar juntos, mesmo abaixo da própria cota.
+
+| Pai | `quota` | Classes | Pedidos na fase 4 |
+| -- | -- | -- | -- |
+| `rpool/k8s` | 200G, com os snapshots | `ssd`, `ssd-db`, `ssd-shared` | cerca de 136Gi |
+| `rpool/k8s-nosnap` | 80G, sem snapshots | `ssd-nosnap` | 40Gi (Prometheus e Loki, 20Gi cada) |
+
+O Prometheus e o Loki reescrevem dados o tempo todo. No `rpool/k8s`, os sete snapshots diários
+segurariam essas reescritas, dezenas de GB, dentro dos 200G. No `rpool/k8s-nosnap`, elas não
+ocupam nada além do próprio volume. Para acompanhar:
 
 ```sh
-ssh saradomin zfs list -o name,used,usedbysnapshots,quota -r -d 1 rpool/k8s
+ssh saradomin zfs list -o name,used,usedbysnapshots,quota -r -d 1 rpool/k8s rpool/k8s-nosnap
 ```
 
 ## Conferir

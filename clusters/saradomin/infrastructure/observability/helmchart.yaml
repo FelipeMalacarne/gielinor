@@ -153,7 +153,8 @@ spec:
         storageSpec:
           volumeClaimTemplate:
             spec:
-              storageClassName: ssd
+              # Sem snapshot: métricas não voltam de snapshot (infrastructure/storage/README.md).
+              storageClassName: ssd-nosnap
               accessModes:
                 - ReadWriteOnce
               resources:
