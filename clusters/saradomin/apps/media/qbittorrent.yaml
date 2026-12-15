@@ -177,9 +177,8 @@ spec:
           configMap:
             name: qbittorrent-config
         - name: data
-          hostPath:
-            path: /data
-            type: Directory
+          persistentVolumeClaim:
+            claimName: media-library
 ---
 apiVersion: v1
 kind: Service

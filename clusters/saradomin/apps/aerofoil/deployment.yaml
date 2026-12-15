@@ -62,10 +62,11 @@ spec:
             limits:
               memory: 32Mi
           volumeMounts:
-            - name: data-host
+            - name: media-library
               mountPath: /data
-            - name: conversion-tmp
+            - name: media-library
               mountPath: /conversion-tmp
+              subPath: switch/conversion-tmp
         - name: configure-prowlarr
           image: luketanti/aerofoil:sha-5235c59
           imagePullPolicy: IfNotPresent
@@ -158,10 +159,11 @@ spec:
               mountPath: /app/config
             - name: data
               mountPath: /app/data
-            - name: data-host
+            - name: media-library
               mountPath: /data
-            - name: conversion-tmp
+            - name: media-library
               mountPath: /app/conversion-tmp
+              subPath: switch/conversion-tmp
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -169,11 +171,6 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: aerofoil-data
-        - name: data-host
-          hostPath:
-            path: /data
-            type: Directory
-        - name: conversion-tmp
-          hostPath:
-            path: /data/switch/conversion-tmp
-            type: DirectoryOrCreate
+        - name: media-library
+          persistentVolumeClaim:
+            claimName: media-library

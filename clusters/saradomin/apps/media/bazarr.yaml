@@ -106,9 +106,8 @@ spec:
           persistentVolumeClaim:
             claimName: bazarr-config
         - name: data
-          hostPath:
-            path: /data
-            type: Directory
+          persistentVolumeClaim:
+            claimName: media-library
         - name: profile-sync
           configMap:
             name: bazarr-profile-sync

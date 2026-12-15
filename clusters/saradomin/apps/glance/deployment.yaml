@@ -19,7 +19,7 @@ spec:
       serviceAccountName: glance
       # O token vem do Secret glance-k8s-token (rbac.yaml), que não vence.
       automountServiceAccountToken: false
-      # O server-stats mostra o nó em que o pod roda e o /data dele.
+      # O server-stats mostra o nó em que o pod roda.
       nodeSelector:
         kubernetes.io/hostname: saradomin
       securityContext:
@@ -76,9 +76,6 @@ spec:
             - name: config
               mountPath: /app/config
               readOnly: true
-            - name: data
-              mountPath: /data
-              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: k8s-token
@@ -88,11 +85,6 @@ spec:
         - name: config
           configMap:
             name: glance-config
-        # Só para o disk.Usage do server-stats; o Glance não lê nem escreve arquivos aqui.
-        - name: data
-          hostPath:
-            path: /data
-            type: Directory
         - name: tmp
           emptyDir:
             sizeLimit: 64Mi

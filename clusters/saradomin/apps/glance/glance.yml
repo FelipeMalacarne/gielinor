@@ -53,18 +53,13 @@ pages:
           - type: calendar
             first-day-of-week: sunday
 
-          # CPU (load average) e memória vêm do /proc do host; o disco é o /data
-          # montado só leitura do host. Com hide-mountpoints-by-default, cada disco
-          # listado precisa de `hide: false`, senão fica escondido também.
+          # CPU (load average) e memória vêm do /proc do host. Sem disco: a mídia saiu do
+          # /data do host para o volume media-library (FEL-159), em outro namespace.
           - type: server-stats
             servers:
               - type: local
                 name: saradomin
                 hide-mountpoints-by-default: true
-                mountpoints:
-                  "/data":
-                    name: Disco (/data)
-                    hide: false
 
           # Fica no navegador (localStorage), não no cluster.
           - type: to-do
@@ -314,7 +309,7 @@ pages:
                 icon: mdi:nintendo-switch
               - title: File Browser
                 url: https://files.saradomin.ftm.dev.br
-                check-url: http://filebrowser.files.svc:80/health
+                check-url: http://filebrowser.media.svc:80/health
                 icon: di:filebrowser-quantum
               - title: RustFS
                 url: https://storage.saradomin.ftm.dev.br/rustfs/console/
