@@ -1,0 +1,194 @@
+# qbit_manage limpa a pasta de downloads: remove o torrent e os arquivos ao atingir o limite de
+# semeadura, põe em quarentena arquivos órfãos e marca torrents sem hardlink ou com erro de tracker.
+# Roda como CronJob (como o recyclarr): sem processo residente, cada execução é um pod novo com
+# log próprio. Ver o log: kubectl -n media logs job/<job> (jobs: kubectl -n media get jobs -l app.kubernetes.io/name=qbit-manage).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: qbit-manage-config
+data:
+  config.yml: |
+    commands:
+      # MODO DRY-RUN: a primeira execução só registra no log o que faria; nada é removido nem movido.
+      # Depois de revisar o log da primeira execução, trocar para False neste valor.
+      dry_run: True
+      recheck: False
+      cat_update: False
+      tag_update: False
+      rem_unregistered: True
+      tag_tracker_error: True
+      rem_orphaned: True
+      tag_nohardlinks: True
+      share_limits: True
+      skip_qb_version_check: False
+      skip_cleanup: False
+
+    qbt:
+      # A WebUI libera a sub-rede dos pods (10.42.0.0/16, WebUI\AuthSubnetWhitelist em
+      # qbittorrent.yaml): sem usuário nem senha, como o sonarr e o radarr.
+      host: "qbittorrent:8080"
+
+    settings:
+      tracker_error_tag: issue
+      nohardlinks_tag: noHL
+      share_limits_tag: ~share_limit
+      disable_qbt_default_share_limits: True
+      share_limits_filter_completed: True
+      tag_nohardlinks_filter_completed: True
+      # Padrões do qbit_manage: ignora torrents recém-adicionados por 10 min e remove no máximo
+      # 10 por tracker por execução.
+      rem_unregistered_grace_minutes: 10
+      rem_unregistered_max_torrents: 10
+
+    directory:
+      # O volume media-library está montado em /data, o mesmo caminho do qBittorrent, então
+      # root_dir bate com o save path dos torrents e remote_dir não se aplica.
+      # Só /data/downloads é varrido: /data/media e /data/switch nunca entram.
+      root_dir: "/data/downloads/"
+      orphaned_dir: "/data/downloads/orphaned_data/"
+
+    cat:
+      movies: "/data/downloads/complete"
+      tv: "/data/downloads/complete"
+      aerofoil: "/data/downloads/complete"
+
+    nohardlinks:
+      # O hardlink para /data/media (ou /data/switch) é o que mantém o arquivo importado vivo
+      # depois que o torrent sai: sem ele o torrent recebe a tag noHL.
+      global_options:
+        ignore_root_dir: true
+      movies:
+      tv:
+      aerofoil:
+
+    share_limits:
+      # Um grupo para todos os torrents: para em razão 2.0 ou 14 dias semeando, o que vier
+      # primeiro, e então remove o torrent e os arquivos direto (lixeira desligada abaixo).
+      # Os arquivos importados em /data/media sobrevivem por serem hardlinks.
+      all:
+        priority: 1
+        max_ratio: 2.0
+        max_seeding_time: 14d
+        cleanup: true
+        share_limit_action: Default
+
+    recyclebin:
+      enabled: false
+
+    orphaned:
+      # Quarentena: o órfão é movido para orphaned_dir e apagado depois de 7 dias, porque um
+      # caminho errado na primeira varredura poderia marcar dado real como órfão.
+      empty_after_x_days: 7
+      min_file_age_minutes: 60
+      exclude_patterns:
+        - "/data/downloads/incomplete/**"
+        - "**/*.!qB"
+      # Aborta (e só registra) se achar mais que isso numa execução: um caminho desalinhado
+      # marcaria todos os arquivos, bem mais que os órfãos reais.
+      max_orphaned_files_to_delete: 100
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: qbit-manage
+  labels:
+    app.kubernetes.io/name: qbit-manage
+    app.kubernetes.io/part-of: arr-stack
+spec:
+  schedule: "40 2,10,18 * * *"
+  timeZone: America/Sao_Paulo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 259200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: qbit-manage
+            app.kubernetes.io/part-of: arr-stack
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/hostname: saradomin
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+          initContainers:
+            # O qbit_manage reescreve o config.yml e grava logs em /config: parte de uma cópia
+            # num emptyDir, e o ConfigMap segue como única fonte.
+            - name: prepare-config
+              image: busybox:1.37@sha256:9db7b59979c38555a39def84a31fb98b5296952f9e3afd4f6f11f05b07adfab0
+              command:
+                - sh
+                - -c
+                - cp /seed/config.yml /config/config.yml
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 8Mi
+                limits:
+                  memory: 32Mi
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: seed
+                  mountPath: /seed
+                  readOnly: true
+          containers:
+            - name: qbit-manage
+              image: ghcr.io/stuffanthings/qbit_manage:v5.0.0@sha256:42eb8c7071f753192c7fbc55e398228fc803a25ca70f810d3fae0db3e8896c51
+              imagePullPolicy: IfNotPresent
+              env:
+                - name: TZ
+                  value: America/Sao_Paulo
+                # Executa uma vez e sai, em vez do agendador interno da imagem.
+                - name: QBT_RUN
+                  value: "true"
+                - name: QBT_CONFIG_DIR
+                  value: /config
+                - name: QBT_CONFIG
+                  value: config.yml
+                - name: PYTHONDONTWRITEBYTECODE
+                  value: "1"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 25m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              volumeMounts:
+                - name: config
+                  mountPath: /config
+                - name: data
+                  mountPath: /data
+                # O Python do multiprocessing precisa de um /tmp gravável com o rootfs somente leitura.
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: config
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}
+            - name: seed
+              configMap:
+                name: qbit-manage-config
+            - name: data
+              persistentVolumeClaim:
+                claimName: media-library

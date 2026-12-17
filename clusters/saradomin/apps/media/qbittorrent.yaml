@@ -220,6 +220,9 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: aerofoil
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: qbit-manage
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: networking
