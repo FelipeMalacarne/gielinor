@@ -1,0 +1,137 @@
+# O Grafana avisa por estas regras via prometheus-alerts.yaml: mudou aqui, rode make prometheus-alerts.
+# As métricas vêm do zfs_exporter no host saradomin (job zfs-exporter, helmchart.yaml), com os
+# coletores dataset-filesystem (referenced, refquota, usedbysnapshots) e dataset-snapshot (creation).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: zfs-storage
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: zfs-storage
+      rules:
+        # O exporter para de responder, ou o Prometheus nunca o encontrou: as demais regras
+        # ZFS ficam cegas, e o alerta de pool OFFLINE não tem como disparar.
+        - alert: ZfsExporterDown
+          expr: |
+            up{job="zfs-exporter"} == 0 or absent(up{job="zfs-exporter"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: O exporter ZFS do saradomin não responde
+            description: >-
+              Sem as métricas de pool, dataset e snapshot, os alertas de armazenamento não
+              avisam de nada. Veja o serviço prometheus-zfs-exporter no host e a porta 9134.
+        # zfs_pool_health: 0 ONLINE, 1 DEGRADED, 2 FAULTED, 3 OFFLINE, 4 UNAVAIL, 5 REMOVED, 6 SUSPENDED.
+        - alert: ZfsPoolNotOnline
+          expr: zfs_pool_health{cluster="saradomin"} != 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: Pool ZFS {{ $labels.pool }} não está ONLINE
+            description: >-
+              Código de saúde {{ $value }} (1 DEGRADED, 2 FAULTED, 3 OFFLINE, 4 UNAVAIL,
+              5 REMOVED, 6 SUSPENDED). Rode zpool status {{ $labels.pool }} no host.
+        - alert: ZfsPoolCapacityHigh
+          expr: |
+            zfs_pool_allocated_bytes{cluster="saradomin"}
+              / zfs_pool_size_bytes{cluster="saradomin"} > 0.80
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Pool ZFS {{ $labels.pool }} acima de 80% de ocupação
+            description: >-
+              {{ $value | humanizePercentage }} do pool {{ $labels.pool }} alocado. Acima de
+              80% o ZFS fica lento e fragmenta; libere espaço ou amplie o pool.
+        # O refquota de cada PVC é o tamanho pedido; passar dele faz o app receber ENOSPC.
+        # O referenced do dataset é o que o refquota limita (snapshots não contam).
+        # O join com kube_persistentvolumeclaim_info dá o nome do app; dataset órfão
+        # (PVC apagado, PV Retain) continua alertando, sem namespace.
+        - alert: ZfsDatasetNearRefquota
+          expr: |
+            (
+              label_replace(
+                zfs_dataset_referenced_bytes{cluster="saradomin",type="filesystem"}
+                  / (zfs_dataset_referenced_quota_bytes{cluster="saradomin",type="filesystem"} > 0) > 0.85,
+                "volumename", "$1", "name", ".*/(pvc-[^/@]+)"
+              )
+              * on (volumename) group_left (namespace, persistentvolumeclaim)
+                kube_persistentvolumeclaim_info{cluster="saradomin"}
+            )
+            or
+            (
+              label_replace(
+                zfs_dataset_referenced_bytes{cluster="saradomin",type="filesystem"}
+                  / (zfs_dataset_referenced_quota_bytes{cluster="saradomin",type="filesystem"} > 0) > 0.85,
+                "volumename", "$1", "name", ".*/(pvc-[^/@]+)"
+              )
+              unless on (volumename) kube_persistentvolumeclaim_info{cluster="saradomin"}
+            )
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Dataset {{ $labels.name }} acima de 85% do refquota
+            description: >-
+              {{ $value | humanizePercentage }} do refquota de {{ $labels.name }}
+              (PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}). Aumente o PVC
+              antes que o app receba erro de disco cheio.
+        # O sanoid tira o snapshot às 00:00 UTC e roda de hora em hora; 26h dá folga de duas
+        # horas para um atraso. Só entram os datasets do rpool, sem os PVCs (eles ganham o
+        # snapshot recursivo de rpool/k8s, e 20 alertas iguais não ajudam): a réplica em
+        # media/replicas tem a própria regra. O absent() cobre o caso em que nenhum autosnap existe.
+        - alert: ZfsAutosnapStale
+          expr: |
+            (
+              time() - max by (dataset) (
+                label_replace(
+                  zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"},
+                  "dataset", "$1", "name", "(.*)@.*"
+                )
+              ) > 26 * 3600
+            )
+            or
+            label_replace(
+              absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"}),
+              "dataset", "nenhuma", "", ""
+            )
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Snapshot sanoid ausente ou com mais de 26h em {{ $labels.dataset }}
+            description: >-
+              {{ $labels.dataset }} está sem autosnap com menos de 26h. O valor "nenhuma"
+              significa que não existe nenhum snapshot autosnap no rpool. Veja
+              journalctl -u sanoid no host.
+        # O syncoid replica às 00:30 UTC para media/replicas/<nome-plano>. Só os filhos diretos
+        # contam: os datasets sob eles repetem os mesmos snapshots.
+        - alert: ZfsReplicaStale
+          expr: |
+            (
+              time() - max by (replica) (
+                label_replace(
+                  zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"},
+                  "replica", "$1", "name", "(media/replicas/[^/@]+)@.*"
+                )
+              ) > 26 * 3600
+            )
+            or
+            label_replace(
+              absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"}),
+              "replica", "nenhuma", "", ""
+            )
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Réplica {{ $labels.replica }} ausente ou sem snapshot novo há mais de 26h
+            description: >-
+              {{ $labels.replica }} está sem snapshot com menos de 26h. O valor "nenhuma"
+              significa que não existe nenhuma réplica em media/replicas. Veja
+              journalctl -u syncoid-* no host.

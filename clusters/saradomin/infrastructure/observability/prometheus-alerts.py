@@ -3,9 +3,10 @@
 regras do Grafana Alerting, que avisam pela política de notificação do Grafana.
 
 Lê as regras do kube-prometheus-stack renderizando o chart na versão e com os values
-de helmchart.yaml, mais as de disk-pressure-rules.yaml. Entram as de severity critical
-ou warning. Rode `make prometheus-alerts` ao mudar o chart, os values ou
-disk-pressure-rules.yaml; `make prometheus-alerts-check` falha se o arquivo divergir.
+de helmchart.yaml, mais as de RULE_FILES (disk-pressure-rules.yaml e zfs-rules.yaml).
+Entram as de severity critical ou warning. Rode `make prometheus-alerts` ao mudar o
+chart, os values ou um dos RULE_FILES; `make prometheus-alerts-check` falha se o
+arquivo divergir.
 
 Requer helm, yq (mikefarah) e acesso ao repositório do chart.
 """
@@ -19,12 +20,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "prometheus-alerts.yaml"
+RULE_FILES = ["disk-pressure-rules.yaml", "zfs-rules.yaml"]
 SEVERITIES = {"critical", "warning"}
 FOLDER = "Prometheus"
 DATASOURCE_UID = "prometheus"
 HEADER = (
     "# Gerado por prometheus-alerts.py a partir das regras do kube-prometheus-stack e de\n"
-    "# disk-pressure-rules.yaml. Não edite à mão: rode make prometheus-alerts.\n"
+    "# disk-pressure-rules.yaml e zfs-rules.yaml. Não edite à mão: rode make prometheus-alerts.\n"
 )
 
 # Nas regras do Grafana, $value é o texto de toda a avaliação; o número da consulta,
@@ -157,7 +159,7 @@ def configmap(name, key, provisioning):
 
 
 def render():
-    groups = grafana_groups(prometheus_rules(chart_manifests()) + prometheus_rules((HERE / "disk-pressure-rules.yaml").read_text()))
+    groups = grafana_groups(prometheus_rules(chart_manifests()) + [rule for name in RULE_FILES for rule in prometheus_rules((HERE / name).read_text())])
     uids = [rule["uid"] for group in groups for rule in group["rules"]]
     names = [group["name"] for group in groups]
     if len(set(uids)) != len(uids) or len(set(names)) != len(names):
