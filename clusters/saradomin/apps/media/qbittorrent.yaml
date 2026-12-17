@@ -7,7 +7,7 @@ data:
     [BitTorrent]
     Session\Port=52457
     Session\UseRandomPort=false
-    Session\ExcludedFileNamesEnabled=true
+    ExcludedFileNamesEnabled=true
     Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj
 
     [Preferences]
@@ -77,7 +77,7 @@ spec:
                     printf '%s\n' "${line}" >> "${temporary}";
                     printf '%s\n' 'Session\Port=52457' >> "${temporary}";
                     printf '%s\n' 'Session\UseRandomPort=false' >> "${temporary}";
-                    printf '%s\n' 'Session\ExcludedFileNamesEnabled=true' >> "${temporary}";
+                    printf '%s\n' 'ExcludedFileNamesEnabled=true' >> "${temporary}";
                     printf '%s\n' 'Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj' >> "${temporary}";
                     bittorrent_found=true
                     ;;
@@ -87,7 +87,7 @@ spec:
                     printf '%s\n' 'WebUI\AuthSubnetWhitelistEnabled=true' >> "${temporary}";
                     preferences_found=true
                     ;;
-                  'Session\Port='*|'Session\UseRandomPort='*|'Session\ExcludedFileNames='*|'Session\ExcludedFileNamesEnabled='*|'WebUI\AuthSubnetWhitelist='*|'WebUI\AuthSubnetWhitelistEnabled='*) ;;
+                  'Session\Port='*|'Session\UseRandomPort='*|'Session\ExcludedFileNames='*|'ExcludedFileNamesEnabled='*|'WebUI\AuthSubnetWhitelist='*|'WebUI\AuthSubnetWhitelistEnabled='*) ;;
                   *)
                     printf '%s\n' "${line}" >> "${temporary}"
                     ;;
@@ -97,7 +97,7 @@ spec:
                 printf '%s\n' '[BitTorrent]' >> "${temporary}";
                 printf '%s\n' 'Session\Port=52457' >> "${temporary}";
                 printf '%s\n' 'Session\UseRandomPort=false' >> "${temporary}";
-                printf '%s\n' 'Session\ExcludedFileNamesEnabled=true' >> "${temporary}";
+                printf '%s\n' 'ExcludedFileNamesEnabled=true' >> "${temporary}";
                 printf '%s\n' 'Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj' >> "${temporary}";
               fi;
               if [ "${preferences_found}" != true ]; then

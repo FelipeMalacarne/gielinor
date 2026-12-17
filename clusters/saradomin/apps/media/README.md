@@ -57,8 +57,8 @@ Read a run's log with `kubectl -n media get jobs -l app.kubernetes.io/name=qbit-
 
 Fake releases ship a single executable instead of video. Three layers limit them:
 
-- qBittorrent's "Excluded file names" is on (`Session\ExcludedFileNamesEnabled`,
-  `Session\ExcludedFileNames` in `qbittorrent.yaml`): `.exe`, `.scr`, `.lnk`, `.bat`, `.cmd`, `.com`,
+- qBittorrent's "Excluded file names" is on (`ExcludedFileNamesEnabled`,
+  `Session\ExcludedFileNames`, both in `[BitTorrent]` of `qbittorrent.yaml`): `.exe`, `.scr`, `.lnk`, `.bat`, `.cmd`, `.com`,
   `.pif`, `.vbs`, `.js`, `.jar`, `.msi`, `.apk`, `.zipx`, `.arj` and similar are never written to disk.
   The `seed-config` init container re-applies the keys on every start, because the ConfigMap only
   seeds a new PVC.
@@ -66,7 +66,7 @@ Fake releases ship a single executable instead of video. Three layers limit them
   both on, but its Buildarr plugin cannot manage them. A download marked failed is blocklisted and
   searched again.
 - Prowlarr indexers are not managed by Buildarr. Uindex delivered all 10 fake releases seen so far
-  (10 of 44 Sonarr grabs, none imported); disable it in the Prowlarr UI.
+  (10 of 44 Sonarr grabs, none imported); it was disabled by hand in the Prowlarr UI on 2026-12-17.
 
 Neither *arr fails a download whose only file is excluded or never imports, so a fake release still
 sits in the queue as `importPending` until someone marks it failed; a tool such as Cleanuparr would
