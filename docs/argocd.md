@@ -21,6 +21,13 @@ the `zamorak-root` Application. This single Application renders
 Argo CD polls `main` roughly every three to four minutes, syncs changes
 automatically, repairs drift, and prunes resources removed from the cluster root.
 
+With `CLUSTER=saradomin`, the command applies the cluster root and the
+`saradomin-root` Application instead. It then runs `make cert-manager-issuers`,
+which waits for cert-manager and applies the `ClusterIssuer`s and the
+`saradomin-wildcard` Certificate from
+`clusters/saradomin/infrastructure/cert-manager/issuers`. Argo CD does not
+manage those resources.
+
 ## Root Applications
 
 `saradomin-root` and `zamorak-root` each render `clusters/<cluster>`, and each

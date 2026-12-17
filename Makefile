@@ -7,16 +7,23 @@ AGE_KEY_FILE ?= /var/lib/sops-age/keys.txt
 ARGOCD_APP ?= zamorak-root
 CERT_MANAGER_RESOURCES := clusters/saradomin/infrastructure/cert-manager/issuers
 
-.PHONY: apply delete bootstrap-argocd argocd-apps argocd-status encrypt decrypt tf-init tf-plan tf-apply prometheus-alerts prometheus-alerts-check
+.PHONY: apply delete cert-manager-issuers bootstrap-argocd argocd-apps argocd-status encrypt decrypt tf-init tf-plan tf-apply prometheus-alerts prometheus-alerts-check
 
 apply: ## Deploy saradomin with kustomize
 	@test "$(CLUSTER)" = "saradomin" || { echo "zamorak is managed by Argo CD; commit to main and wait for reconciliation" >&2; exit 2; }
 	kubectx $(CLUSTER)
 	kustomize build --enable-alpha-plugins --enable-exec "clusters/$(CLUSTER)/" | kubectl apply -f -
+	$(MAKE) --no-print-directory cert-manager-issuers
+
+cert-manager-issuers: ## Apply the saradomin ClusterIssuers and wildcard Certificate, which Argo CD does not manage
+	@test "$(CLUSTER)" = "saradomin" || { echo "cert-manager-issuers supports only CLUSTER=saradomin" >&2; exit 2; }
 	kubectl --context="$(CLUSTER)" wait --for=create --timeout=10m crd/certificates.cert-manager.io
 	kubectl --context="$(CLUSTER)" wait --for=condition=Established --timeout=10m crd/certificates.cert-manager.io
 	kubectl --context="$(CLUSTER)" wait --for=create --timeout=10m crd/clusterissuers.cert-manager.io
 	kubectl --context="$(CLUSTER)" wait --for=condition=Established --timeout=10m crd/clusterissuers.cert-manager.io
+	kubectl --context="$(CLUSTER)" -n cert-manager wait --for=create --timeout=10m deployment/cert-manager
+	kubectl --context="$(CLUSTER)" -n cert-manager wait --for=create --timeout=10m deployment/cert-manager-webhook
+	kubectl --context="$(CLUSTER)" -n cert-manager wait --for=create --timeout=10m deployment/cert-manager-cainjector
 	kubectl --context="$(CLUSTER)" -n cert-manager rollout status deployment/cert-manager --timeout=10m
 	kubectl --context="$(CLUSTER)" -n cert-manager rollout status deployment/cert-manager-webhook --timeout=10m
 	kubectl --context="$(CLUSTER)" -n cert-manager rollout status deployment/cert-manager-cainjector --timeout=10m
@@ -51,6 +58,7 @@ bootstrap-argocd: ## Bootstrap Argo CD; AGE_KEY_FILE defaults to the system SOPS
 	kubectl --context="$(CLUSTER)" -n argocd rollout status deployment/argocd-repo-server --timeout=10m
 	kubectl --context="$(CLUSTER)" -n argocd rollout status deployment/argocd-server --timeout=10m
 	@if test "$(CLUSTER)" = "zamorak"; then kubectl --context="$(CLUSTER)" apply -f clusters/zamorak/argocd/root-application.yaml; fi
+	@if test "$(CLUSTER)" = "saradomin"; then $(MAKE) --no-print-directory cert-manager-issuers; fi
 
 argocd-apps: ## List zamorak Argo CD Applications
 	@test "$(CLUSTER)" = "zamorak" || { echo "argocd-apps supports only CLUSTER=zamorak" >&2; exit 2; }
