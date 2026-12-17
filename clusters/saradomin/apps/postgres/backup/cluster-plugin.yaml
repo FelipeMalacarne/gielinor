@@ -9,3 +9,6 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: r2-backups
+        # O cluster de antes da FEL-159 (reinstall do saradomin) arquivou em postgres-main/. Este é
+        # outro cluster, com outro system ID, e não pode escrever o WAL na mesma pasta.
+        serverName: postgres-main-v2

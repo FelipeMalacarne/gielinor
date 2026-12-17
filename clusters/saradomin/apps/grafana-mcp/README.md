@@ -27,7 +27,7 @@ O limite real é a permissão do service account no Grafana, não a lista de fer
 Os dashboards provisionados (os ConfigMaps com `grafana_dashboard: "1"` em
 `../../infrastructure/observability`) continuam vindo do git. Para um rascunho da pasta Claude
 virar permanente, o JSON vira ConfigMap num PR deste repositório. O que fica só na pasta Claude mora
-no `grafana.db`, no PVC `local-path` do Grafana, **sem backup**.
+no `grafana.db`, no PVC `ssd` do Grafana, **sem backup**.
 
 ## Ativar (uma vez)
 

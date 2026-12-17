@@ -385,6 +385,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
+  storageClassName: ssd
   resources:
     requests:
       storage: 1Gi

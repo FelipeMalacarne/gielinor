@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/part-of: object-storage
 spec:
   replicas: 1
-  # Um disco só (modo SNSD): dois pods nunca podem abrir /data/rustfs ao mesmo tempo.
+  # Um disco só (modo SNSD): dois pods nunca podem abrir o volume ao mesmo tempo.
   strategy:
     type: Recreate
   selector:
@@ -23,7 +23,7 @@ spec:
       nodeSelector:
         kubernetes.io/hostname: saradomin
       initContainers:
-        # O hostPath nasce como root; a imagem roda como rustfs (10001).
+        # O dataset nasce como root; a imagem roda como rustfs (10001).
         - name: init-data
           image: busybox:1.37
           command: ["sh", "-c", "chown 10001:10001 /data && chmod 0750 /data"]
@@ -112,11 +112,9 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
-        # Fora de PVC de propósito: apagar o PVC apagaria os objetos de todos os apps.
         - name: data
-          hostPath:
-            path: /data/rustfs
-            type: DirectoryOrCreate
+          persistentVolumeClaim:
+            claimName: rustfs-data
         - name: tmp
           emptyDir:
             sizeLimit: 256Mi

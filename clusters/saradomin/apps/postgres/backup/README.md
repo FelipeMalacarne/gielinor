@@ -22,7 +22,7 @@ Este diretório é um componente do Kustomize, ligado e desligado inteiro em `..
    kubectl --context=saradomin -n databases get backups
    ```
 
-   `ContinuousArchiving` deve estar `True` e o backup em `completed`. No bucket aparece `postgres-main/wals/` e `postgres-main/base/`.
+   `ContinuousArchiving` deve estar `True` e o backup em `completed`. No bucket aparece `postgres-main-v2/wals/` e `postgres-main-v2/base/`. A pasta `postgres-main/` é do cluster de antes do reinstall da FEL-159, com outro system ID: o plugin não a apaga mais, e a retenção de 30 dias não vale para ela.
 
 O plugin precisa estar rodando antes do passo 4: `kubectl --context=saradomin -n databases rollout status deploy/plugin-barman-cloud`. Ele sobe sozinho com `infrastructure/cnpg`.
 
@@ -44,7 +44,7 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:17
   storage:
     size: 20Gi
-    storageClass: local-path
+    storageClass: ssd-db
   bootstrap:
     recovery:
       source: postgres-main
@@ -56,7 +56,7 @@ spec:
         name: barman-cloud.cloudnative-pg.io
         parameters:
           barmanObjectName: r2-backups
-          serverName: postgres-main
+          serverName: postgres-main-v2   # postgres-main para um ponto antes do reinstall da FEL-159
 ```
 
 Ele sobe sem arquivar o próprio WAL. Confira os dados nele (`kubectl cnpg psql postgres-restore -n databases`) e então aponte os apps para `postgres-restore-rw.databases.svc`, ou copie o que faltou de volta para o `postgres-main` com `pg_dump`. Os roles gerenciados e os `Database` declarados aqui não vêm junto: o restore traz o conteúdo do banco, as senhas dos apps continuam nos Secrets deles.

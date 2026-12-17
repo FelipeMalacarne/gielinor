@@ -39,8 +39,9 @@ nix-config). Com a chave, não dá para abrir um shell. A chave pública fica em
 Se o zaros for reinstalado, atualize o `known_hosts` com o `/etc/ssh/ssh_host_ed25519_key.pub`
 novo.
 
-O PVC é `local-path`, sem backup fora do saradomin. Os backups do próprio Home Assistant
-(Configurações › Sistema › Backups) também ficam no mesmo disco.
+O PVC é `ssd`, um dataset em `rpool/k8s` com o snapshot diário do sanoid. A cópia fora do SSD
+depende da réplica no `tank` (FEL-159, fase 5). Os backups do próprio Home Assistant
+(Configurações › Sistema › Backups) ficam no mesmo volume.
 
 A versão está fixada no `deployment.yaml`, e o Renovate a atualiza (`renovate.json` na raiz). Os
 patches entram com automerge. A versão de cada mês vira um PR esperando revisão: leia as breaking

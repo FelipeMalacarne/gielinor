@@ -38,7 +38,7 @@ spec:
       replicas: 1
       persistence:
         enabled: true
-        storageClass: local-path
+        storageClass: ssd
         size: 20Gi
       # 2026-11-29: requests no uso de 14 dias (p95 9m / 205Mi, pico de memória 509Mi); sem limite de CPU.
       resources:

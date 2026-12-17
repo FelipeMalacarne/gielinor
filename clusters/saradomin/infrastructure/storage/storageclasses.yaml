@@ -1,9 +1,12 @@
-# Nenhuma é a padrão ainda: o local-path continua padrão até a fase 4 da FEL-159, e o
-# rpool só existe depois do reinstall. A cota é refquota: os snapshots não contam nela.
+# A ssd é a padrão. Todo PVC do repositório diz a classe mesmo assim: enquanto o K3s rodar o
+# local-storage, ele mantém o local-path marcado como padrão também. A cota de cada volume é
+# refquota, que não conta os snapshots dele; a quota do dataset pai (rpool/k8s) conta. Ver README.md.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: ssd
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
 provisioner: zfs.csi.openebs.io
 parameters:
   poolname: rpool/k8s
@@ -25,6 +28,23 @@ parameters:
   fstype: zfs
   recordsize: 16k
   quotatype: refquota
+reclaimPolicy: Retain
+allowVolumeExpansion: true
+volumeBindingMode: WaitForFirstConsumer
+---
+# A ssd com `shared: "yes"`, para qualquer volume que vários pods montam ao mesmo tempo, como o
+# cache do jogo do Chronicle. Sem isso, o driver recusa a segunda montagem.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: ssd-shared
+provisioner: zfs.csi.openebs.io
+parameters:
+  poolname: rpool/k8s
+  fstype: zfs
+  recordsize: 128k
+  quotatype: refquota
+  shared: "yes"
 reclaimPolicy: Retain
 allowVolumeExpansion: true
 volumeBindingMode: WaitForFirstConsumer

@@ -32,9 +32,18 @@ dele.
 
 ## Dados e backup
 
-Os objetos ficam em `/data/rustfs` no host, por hostPath e não por PVC: apagar o PVC
-apagaria os objetos de todos os apps. É o modo de um disco só (SNSD), sem erasure coding,
-então um defeito no SSD perde tudo o que não tiver backup.
+Os objetos ficam no PVC `rustfs-data` (`pvc.yaml`), um dataset de `rpool/k8s` na classe
+`ssd`, com 50Gi (FEL-159). A classe é `Retain`: apagar o PVC deixa o dataset no pool, e os
+objetos só somem quando alguém apaga o PV e o `ZFSVolume` dele. O sanoid do host tira um
+snapshot diário do `rpool/k8s` e guarda sete.
+
+Para crescer, aumente o `storage` do PVC: a classe tem expansão online. O que ele grava
+conta na cota de 300G do `rpool/k8s`, junto com os outros volumes da `ssd`. Se o RustFS
+virar um depósito grande, o lugar dele é a `hdd`: um PVC novo nela e uma cópia dos objetos,
+com o RustFS parado.
+
+É o modo de um disco só (SNSD), sem erasure coding, então um defeito no SSD perde tudo o que
+não tiver backup.
 
 Ainda não há backup. Ele vai ser por bucket, com um CronJob de `rclone copy` para o R2, só
 para os buckets que precisam (dados que não dá para recriar). `copy`, não `sync`: os apps

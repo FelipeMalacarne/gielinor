@@ -35,8 +35,10 @@ api:
       memory: 32Mi
     limits:
       memory: 256Mi
+  # ssd-shared, não ssd: o chart 0.14.1 não deixa trocar o RollingUpdate da API, e o zfs-localpv
+  # recusa a segunda montagem de um volume da ssd, o que prenderia o pod novo em todo rollout.
   persistence:
-    storageClass: local-path
+    storageClass: ssd-shared
 
 dataPlane:
   mode: in-cluster
