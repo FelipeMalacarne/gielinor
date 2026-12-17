@@ -271,7 +271,6 @@ data:
   configure-defaults.py: |
     import json
     import os
-    from pathlib import Path
     from urllib.request import Request, urlopen
 
     stock_profiles = {
@@ -363,12 +362,7 @@ data:
 
     def main():
         profile_ids = {service["name"]: configure_arr(service) for service in services}
-        seerr_settings_path = Path("/seerr/settings.json")
-        if not seerr_settings_path.exists():
-            print("seerr: settings.json is absent; skipping request defaults")
-            return
-        seerr_settings = json.loads(seerr_settings_path.read_text())
-        seerr_api_key = seerr_settings.get("main", {}).get("apiKey")
+        seerr_api_key = os.environ.get("SEERR_API_KEY")
         if not seerr_api_key:
             print("seerr: API key is absent; skipping request defaults")
             return
@@ -505,6 +499,12 @@ spec:
                     secretKeyRef:
                       name: arr-api-keys
                       key: RADARR_API_KEY
+                - name: SEERR_API_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: arr-api-keys
+                      key: SEERR_API_KEY
+                      optional: true
               securityContext:
                 runAsNonRoot: true
                 runAsUser: 65532
@@ -524,9 +524,6 @@ spec:
                 - name: scripts
                   mountPath: /scripts
                   readOnly: true
-                - name: seerr-config
-                  mountPath: /seerr
-                  readOnly: true
           volumes:
             - name: config
               persistentVolumeClaim:
@@ -537,6 +534,3 @@ spec:
             - name: scripts
               configMap:
                 name: recyclarr-config
-            - name: seerr-config
-              persistentVolumeClaim:
-                claimName: seerr-config

@@ -23,6 +23,10 @@ The Sonarr, Radarr, and Prowlarr API keys must each be exactly 32 characters bec
 Buildarr plugins enforce that length. Generate each key with `openssl rand -hex 16`; a
 64-character key from `openssl rand -hex 32` prevents Buildarr from reconciling the stack.
 
+Seerr generates its own API key. `SEERR_API_KEY` in `arr-api-keys` is a copy of `main.apiKey`
+from Seerr's `/app/config/settings.json`, so update it when Seerr's key is regenerated. Without
+it, the Recyclarr job skips the Seerr request defaults.
+
 ## One-time host preparation
 
 On the `saradomin` node, create the directories and make them writable by UID/GID 1001:
