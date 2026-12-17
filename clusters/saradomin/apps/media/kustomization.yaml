@@ -9,6 +9,7 @@ resources:
   - buildarr.yaml
   - recyclarr.yaml
   - qbittorrent.yaml
+  - qbit-manage.yaml
   - prowlarr.yaml
   - sonarr.yaml
   - radarr.yaml
