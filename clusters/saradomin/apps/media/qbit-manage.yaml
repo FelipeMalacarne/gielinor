@@ -9,9 +9,8 @@ metadata:
 data:
   config.yml: |
     commands:
-      # MODO DRY-RUN: a primeira execução só registra no log o que faria; nada é removido nem movido.
-      # Depois de revisar o log da primeira execução, trocar para False neste valor.
-      dry_run: True
+      # MODO REAL: remove e move de verdade. Para voltar a só registrar no log, trocar para True.
+      dry_run: False
       recheck: False
       cat_update: False
       tag_update: False
