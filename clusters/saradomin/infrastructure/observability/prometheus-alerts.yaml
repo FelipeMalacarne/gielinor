@@ -4935,8 +4935,8 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: Snapshot sanoid de {{ $labels.dataset }} com mais de 26h
-              description: O autosnap mais recente de {{ $labels.dataset }} tem {{ $values.query.Value | humanizeDuration }} (sem {{ $labels.dataset }} quando não há nenhum snapshot autosnap). Veja journalctl -u sanoid no host.
+              summary: Snapshot sanoid ausente ou com mais de 26h em {{ $labels.dataset }}
+              description: '{{ $labels.dataset }} está sem autosnap com menos de 26h. O valor "nenhuma" significa que não existe nenhum snapshot autosnap no rpool. Veja journalctl -u sanoid no host.'
             data:
               - refId: query
                 relativeTimeRange:
@@ -4955,7 +4955,10 @@ data:
                       ) > 26 * 3600
                     )
                     or
-                    absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"})
+                    label_replace(
+                      absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"}),
+                      "dataset", "nenhuma", "", ""
+                    )
                   instant: true
                   range: false
               - refId: firing
@@ -4973,8 +4976,8 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: Réplica {{ $labels.replica }} sem snapshot novo há mais de 26h
-              description: O snapshot mais recente de {{ $labels.replica }} tem {{ $values.query.Value | humanizeDuration }} (sem {{ $labels.replica }} quando não há réplica nenhuma). Veja journalctl -u syncoid-* no host.
+              summary: Réplica {{ $labels.replica }} ausente ou sem snapshot novo há mais de 26h
+              description: '{{ $labels.replica }} está sem snapshot com menos de 26h. O valor "nenhuma" significa que não existe nenhuma réplica em media/replicas. Veja journalctl -u syncoid-* no host.'
             data:
               - refId: query
                 relativeTimeRange:
@@ -4993,7 +4996,10 @@ data:
                       ) > 26 * 3600
                     )
                     or
-                    absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"})
+                    label_replace(
+                      absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"}),
+                      "replica", "nenhuma", "", ""
+                    )
                   instant: true
                   range: false
               - refId: firing

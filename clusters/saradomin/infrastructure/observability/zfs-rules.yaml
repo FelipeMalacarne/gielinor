@@ -96,15 +96,18 @@ spec:
               ) > 26 * 3600
             )
             or
-            absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"})
+            label_replace(
+              absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"}),
+              "dataset", "nenhuma", "", ""
+            )
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: Snapshot sanoid de {{ $labels.dataset }} com mais de 26h
+            summary: Snapshot sanoid ausente ou com mais de 26h em {{ $labels.dataset }}
             description: >-
-              O autosnap mais recente de {{ $labels.dataset }} tem {{ $value | humanizeDuration }}
-              (sem {{ $labels.dataset }} quando não há nenhum snapshot autosnap). Veja
+              {{ $labels.dataset }} está sem autosnap com menos de 26h. O valor "nenhuma"
+              significa que não existe nenhum snapshot autosnap no rpool. Veja
               journalctl -u sanoid no host.
         # O syncoid replica às 00:30 UTC para media/replicas/<nome-plano>. Só os filhos diretos
         # contam: os datasets sob eles repetem os mesmos snapshots.
@@ -119,13 +122,16 @@ spec:
               ) > 26 * 3600
             )
             or
-            absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"})
+            label_replace(
+              absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"}),
+              "replica", "nenhuma", "", ""
+            )
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: Réplica {{ $labels.replica }} sem snapshot novo há mais de 26h
+            summary: Réplica {{ $labels.replica }} ausente ou sem snapshot novo há mais de 26h
             description: >-
-              O snapshot mais recente de {{ $labels.replica }} tem {{ $value | humanizeDuration }}
-              (sem {{ $labels.replica }} quando não há réplica nenhuma). Veja journalctl -u
-              syncoid-* no host.
+              {{ $labels.replica }} está sem snapshot com menos de 26h. O valor "nenhuma"
+              significa que não existe nenhuma réplica em media/replicas. Veja
+              journalctl -u syncoid-* no host.

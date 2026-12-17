@@ -3,9 +3,10 @@
 regras do Grafana Alerting, que avisam pela política de notificação do Grafana.
 
 Lê as regras do kube-prometheus-stack renderizando o chart na versão e com os values
-de helmchart.yaml, mais as de RULE_FILES (disk-pressure-rules.yaml e zfs-rules.yaml). Entram as de severity critical
-ou warning. Rode `make prometheus-alerts` ao mudar o chart, os values ou
-disk-pressure-rules.yaml ou zfs-rules.yaml; `make prometheus-alerts-check` falha se o arquivo divergir.
+de helmchart.yaml, mais as de RULE_FILES (disk-pressure-rules.yaml e zfs-rules.yaml).
+Entram as de severity critical ou warning. Rode `make prometheus-alerts` ao mudar o
+chart, os values ou um dos RULE_FILES; `make prometheus-alerts-check` falha se o
+arquivo divergir.
 
 Requer helm, yq (mikefarah) e acesso ao repositório do chart.
 """
