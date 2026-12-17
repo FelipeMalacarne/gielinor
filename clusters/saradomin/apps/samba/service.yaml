@@ -1,0 +1,57 @@
+# Interno ao cluster; também é o destino do proxy do tailnet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: samba
+  labels:
+    app.kubernetes.io/name: samba
+    app.kubernetes.io/part-of: file-management
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: samba
+  ports:
+    - name: smb
+      port: 445
+      targetPort: smb
+      protocol: TCP
+---
+# LAN: o ServiceLB do k3s publica a 445 em 10.10.0.10, como o aerofoil-lan e o traefik-lan.
+apiVersion: v1
+kind: Service
+metadata:
+  name: samba-lan
+  labels:
+    app.kubernetes.io/name: samba
+    app.kubernetes.io/part-of: file-management
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: samba
+  ports:
+    - name: smb
+      port: 445
+      targetPort: smb
+      protocol: TCP
+---
+# Tailnet: o operador cria o proxy saradomin-smb (smb://saradomin-smb) na frente do pod.
+apiVersion: v1
+kind: Service
+metadata:
+  name: samba-tailnet
+  labels:
+    app.kubernetes.io/name: samba
+    app.kubernetes.io/part-of: file-management
+  annotations:
+    tailscale.com/hostname: saradomin-smb
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app.kubernetes.io/name: samba
+  ports:
+    - name: smb
+      port: 445
+      targetPort: smb
+      protocol: TCP
