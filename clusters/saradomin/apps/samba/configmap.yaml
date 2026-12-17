@@ -1,0 +1,68 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: samba-config
+  labels:
+    app.kubernetes.io/name: samba
+    app.kubernetes.io/part-of: file-management
+data:
+  smb.conf: |
+    [global]
+       server role = standalone server
+       # SMB3 no mínimo: sem SMB1/SMB2. Sem NetBIOS (só a porta 445) e sem convidado.
+       server min protocol = SMB3
+       disable netbios = yes
+       map to guest = Never
+       restrict anonymous = 2
+       # O smbd roda sem root, então não pode abrir a 445: escuta na 4450 e o Service
+       # traduz 445 -> 4450.
+       smb ports = 4450
+       # Banco de senhas e estado no emptyDir /tmp/samba; o usuário é recriado a cada start.
+       passdb backend = tdbsam:/tmp/samba/private/passdb.tdb
+       state directory = /tmp/samba/state
+       cache directory = /tmp/samba/cache
+       lock directory = /tmp/samba/lock
+       pid directory = /tmp/samba/pid
+       private dir = /tmp/samba/private
+       ncalrpc dir = /tmp/samba/ncalrpc
+       enable core files = no
+       load printers = no
+       printcap name = /dev/null
+       disable spoolss = yes
+       usershare path =
+       server string = Saradomin
+       workgroup = WORKGROUP
+       unix charset = UTF-8
+       mangled names = no
+       unix extensions = no
+       # Finder: metadados e resource fork como xattr (streams_xattr), sem arquivos ._*.
+       ea support = yes
+       vfs objects = catia fruit streams_xattr
+       fruit:metadata = stream
+       fruit:model = MacSamba
+       fruit:posix_rename = yes
+       fruit:veto_appledouble = no
+       fruit:nfs_aces = no
+       fruit:wipe_intentionally_left_blank_rfork = yes
+       fruit:delete_empty_adfiles = yes
+
+    [saradomin]
+       # A raiz do media-library: downloads/, media/ e switch/.
+       path = /srv
+       valid users = felipe
+       read only = no
+       browseable = yes
+       create mask = 0664
+       directory mask = 0775
+       # O Finder cria .DS_Store em toda pasta; fora da biblioteca.
+       veto files = /.DS_Store/
+       delete veto files = yes
+  # O smbd não tem root para criar o usuário: o initContainer põe o 1001 no passwd e no group
+  # (cópia + uma linha) e o start cria a entrada Samba dele com a senha do Secret.
+  start.sh: |
+    #!/bin/sh
+    set -eu
+    mkdir -p /tmp/samba/state /tmp/samba/cache /tmp/samba/lock /tmp/samba/pid /tmp/samba/private /tmp/samba/ncalrpc
+    chmod 700 /tmp/samba/private
+    printf '%s\n%s\n' "$SMB_PASSWORD" "$SMB_PASSWORD" | pdbedit -a -t -u "$SMB_USER" -s /etc/samba/smb.conf >/dev/null
+    exec smbd --foreground --no-process-group --debug-stdout --debuglevel=1

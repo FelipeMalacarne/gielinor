@@ -24,6 +24,8 @@ resources:
   - apps/media
   - apps/aerofoil
   - apps/filebrowser
+  # Samba (SMB3) sobre o media-library, na LAN (10.10.0.10) e no tailnet: apps/samba/README.md.
+  - apps/samba
   # - apps/docling
   # Passos de ativação no README do lastro (túnel no Terraform e o OIDC no secrets.yaml).
   - apps/lastro

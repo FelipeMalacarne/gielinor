@@ -1,0 +1,154 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: samba
+  labels:
+    app.kubernetes.io/name: samba
+    app.kubernetes.io/part-of: file-management
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: samba
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: samba
+        app.kubernetes.io/part-of: file-management
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: saradomin
+      # Sem fsGroup: num volume ZFS o kubelet aplicaria o fsGroup ao media-library inteiro (3Ti)
+      # no primeiro start. O pod roda como 1001, o dono dos arquivos de toda a stack de mídia.
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Põe o 1001 (felipe) em cópias graváveis de /etc/passwd e /etc/group; o smbd precisa
+        # que o usuário exista no NSS.
+        - name: identity
+          image: ghcr.io/servercontainers/samba:smbd-only-a3.25.1-s4.23.14-r0@sha256:c41a848390d530e07484d827a9d3a94de74a99e3bc62ca0c54d2a43e1d4ce2ba
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              cp /etc/passwd /etc/group /identity/
+              echo "$SMB_USER:x:1001:1001::/nonexistent:/sbin/nologin" >> /identity/passwd
+              echo "$SMB_USER:x:1001:" >> /identity/group
+          env:
+            - name: SMB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: samba-credentials
+                  key: SMB_USER
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: identity
+              mountPath: /identity
+      containers:
+        - name: samba
+          image: ghcr.io/servercontainers/samba:smbd-only-a3.25.1-s4.23.14-r0@sha256:c41a848390d530e07484d827a9d3a94de74a99e3bc62ca0c54d2a43e1d4ce2ba
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - /config/start.sh
+          env:
+            - name: SMB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: samba-credentials
+                  key: SMB_USER
+            - name: SMB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: samba-credentials
+                  key: SMB_PASSWORD
+          ports:
+            - name: smb
+              containerPort: 4450
+              protocol: TCP
+          # Requests chutados para um smbd ocioso; ajustar com o uso (copias grandes sobem a memória).
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          livenessProbe:
+            tcpSocket:
+              port: smb
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            tcpSocket:
+              port: smb
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: files
+              mountPath: /srv
+            - name: config
+              mountPath: /etc/samba/smb.conf
+              subPath: smb.conf
+              readOnly: true
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: identity
+              mountPath: /etc/passwd
+              subPath: passwd
+              readOnly: true
+            - name: identity
+              mountPath: /etc/group
+              subPath: group
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: logs
+              mountPath: /var/log/samba
+      volumes:
+        - name: files
+          persistentVolumeClaim:
+            claimName: media-library
+        - name: config
+          configMap:
+            name: samba-config
+        - name: identity
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+        - name: logs
+          emptyDir:
+            sizeLimit: 16Mi
