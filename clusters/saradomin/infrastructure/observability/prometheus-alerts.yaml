@@ -1,5 +1,5 @@
 # Gerado por prometheus-alerts.py a partir das regras do kube-prometheus-stack e de
-# disk-pressure-rules.yaml. Não edite à mão: rode make prometheus-alerts.
+# disk-pressure-rules.yaml e zfs-rules.yaml. Não edite à mão: rode make prometheus-alerts.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -4722,8 +4722,8 @@ data:
         folder: Prometheus
         interval: 1m
         rules:
-          - uid: prom-5d910b527510d171
-            title: NodeRootDiskLow
+          - uid: prom-1a7b79e0ad60850b
+            title: NodeRpoolAvailLow
             condition: firing
             for: 10m
             noDataState: OK
@@ -4731,8 +4731,8 @@ data:
             labels:
               severity: warning
             annotations:
-              summary: Root disk below 15% free on {{ $labels.instance }}
-              description: '{{ $values.query.Value | humanizePercentage }} free. Kubelet evicts pods below 5%; check /data/downloads and /data/switch/conversion-tmp.'
+              summary: Menos de 20 GiB livres no rpool de {{ $labels.instance }}
+              description: '{{ $values.query.Value | humanize1024 }}B livres para o rpool (já sem as reservas). O kubelet despeja pods quando o disco do nó enche; apague snapshots antigos (zfs list -t snapshot -o name,used -s used) ou reduza os datasets de k8s.'
             data:
               - refId: query
                 relativeTimeRange:
@@ -4741,9 +4741,7 @@ data:
                 datasourceUid: prometheus
                 model:
                   refId: query
-                  expr: |-
-                    node_filesystem_avail_bytes{job="node-exporter",mountpoint="/",fstype!~"tmpfs|overlay"}
-                      / node_filesystem_size_bytes{job="node-exporter",mountpoint="/",fstype!~"tmpfs|overlay"} < 0.15
+                  expr: node_filesystem_avail_bytes{job="node-exporter",mountpoint="/var/lib",fstype="zfs"} < 20 * 1024 * 1024 * 1024
                   instant: true
                   range: false
               - refId: firing
@@ -4771,6 +4769,231 @@ data:
                 model:
                   refId: query
                   expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alerts-zfs-storage
+  namespace: observability
+  labels:
+    grafana_alert: "1"
+data:
+  prometheus-zfs-storage.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: zfs-storage
+        folder: Prometheus
+        interval: 1m
+        rules:
+          - uid: prom-baa4b79ace7a367a
+            title: ZfsExporterDown
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: O exporter ZFS do saradomin não responde
+              description: Sem as métricas de pool, dataset e snapshot, os alertas de armazenamento não avisam de nada. Veja o serviço prometheus-zfs-exporter no host e a porta 9134.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: up{job="zfs-exporter"} == 0 or absent(up{job="zfs-exporter"})
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-8af5a8ddfe24d247
+            title: ZfsPoolNotOnline
+            condition: firing
+            for: 2m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: Pool ZFS {{ $labels.pool }} não está ONLINE
+              description: Código de saúde {{ $values.query.Value }} (1 DEGRADED, 2 FAULTED, 3 OFFLINE, 4 UNAVAIL, 5 REMOVED, 6 SUSPENDED). Rode zpool status {{ $labels.pool }} no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: zfs_pool_health{cluster="saradomin"} != 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-b4ae1cb1b8e3f447
+            title: ZfsPoolCapacityHigh
+            condition: firing
+            for: 15m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Pool ZFS {{ $labels.pool }} acima de 80% de ocupação
+              description: '{{ $values.query.Value | humanizePercentage }} do pool {{ $labels.pool }} alocado. Acima de 80% o ZFS fica lento e fragmenta; libere espaço ou amplie o pool.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    zfs_pool_allocated_bytes{cluster="saradomin"}
+                      / zfs_pool_size_bytes{cluster="saradomin"} > 0.80
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-85d08392206b3d57
+            title: ZfsDatasetNearRefquota
+            condition: firing
+            for: 15m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Dataset {{ $labels.name }} acima de 85% do refquota
+              description: '{{ $values.query.Value | humanizePercentage }} do refquota de {{ $labels.name }} (PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }}). Aumente o PVC antes que o app receba erro de disco cheio.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    (
+                      label_replace(
+                        zfs_dataset_referenced_bytes{cluster="saradomin",type="filesystem"}
+                          / (zfs_dataset_referenced_quota_bytes{cluster="saradomin",type="filesystem"} > 0) > 0.85,
+                        "volumename", "$1", "name", ".*/(pvc-[^/@]+)"
+                      )
+                      * on (volumename) group_left (namespace, persistentvolumeclaim)
+                        kube_persistentvolumeclaim_info{cluster="saradomin"}
+                    )
+                    or
+                    (
+                      label_replace(
+                        zfs_dataset_referenced_bytes{cluster="saradomin",type="filesystem"}
+                          / (zfs_dataset_referenced_quota_bytes{cluster="saradomin",type="filesystem"} > 0) > 0.85,
+                        "volumename", "$1", "name", ".*/(pvc-[^/@]+)"
+                      )
+                      unless on (volumename) kube_persistentvolumeclaim_info{cluster="saradomin"}
+                    )
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-5f67ac5db679c016
+            title: ZfsAutosnapStale
+            condition: firing
+            for: 10m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Snapshot sanoid de {{ $labels.dataset }} com mais de 26h
+              description: O autosnap mais recente de {{ $labels.dataset }} tem {{ $values.query.Value | humanizeDuration }} (sem {{ $labels.dataset }} quando não há nenhum snapshot autosnap). Veja journalctl -u sanoid no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    (
+                      time() - max by (dataset) (
+                        label_replace(
+                          zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"},
+                          "dataset", "$1", "name", "(.*)@.*"
+                        )
+                      ) > 26 * 3600
+                    )
+                    or
+                    absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"rpool[^@]*@autosnap_.*",name!~".*/pvc-[^/@]+@.*"})
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-ece635e5a618acc2
+            title: ZfsReplicaStale
+            condition: firing
+            for: 10m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Réplica {{ $labels.replica }} sem snapshot novo há mais de 26h
+              description: O snapshot mais recente de {{ $labels.replica }} tem {{ $values.query.Value | humanizeDuration }} (sem {{ $labels.replica }} quando não há réplica nenhuma). Veja journalctl -u syncoid-* no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    (
+                      time() - max by (replica) (
+                        label_replace(
+                          zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"},
+                          "replica", "$1", "name", "(media/replicas/[^/@]+)@.*"
+                        )
+                      ) > 26 * 3600
+                    )
+                    or
+                    absent(zfs_dataset_creation_timestamp{cluster="saradomin",type="snapshot",name=~"media/replicas/[^/@]+@.*"})
                   instant: true
                   range: false
               - refId: firing
@@ -4824,3 +5047,17 @@ data:
                   refId: down
                   type: math
                   expression: $query == 0
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alerts-deleted
+  namespace: observability
+  labels:
+    grafana_alert: "1"
+data:
+  prometheus-deleted.yaml: |
+    apiVersion: 1
+    deleteRules:
+      - orgId: 1
+        uid: prom-5d910b527510d171

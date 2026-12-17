@@ -10,21 +10,23 @@ spec:
   groups:
     - name: node-disk-pressure
       rules:
-        # /data (media) shares the root disk with k3s; the kubelet evicts pods
-        # at nodefs.available < 5%, the same point the chart's default
-        # NodeFilesystemAlmostOutOfSpace alert fires. Warn well before that.
-        - alert: NodeRootDiskLow
+        # No ZFS o espaço livre é do pool inteiro: o avail de qualquer dataset do rpool é o livre
+        # do pool menos as reservas (rpool/reserved guarda 30G), e o size é used + avail do
+        # dataset, então a razão avail/size não mede nada. Vale o valor absoluto. rpool/var
+        # (/var/lib) é onde ficam o kubelet e o containerd. O pool todo é vigiado em
+        # zfs-rules.yaml (ZfsPoolCapacityHigh); esta é a segunda faixa, perto do cheio.
+        - alert: NodeRpoolAvailLow
           expr: |
-            node_filesystem_avail_bytes{job="node-exporter",mountpoint="/",fstype!~"tmpfs|overlay"}
-              / node_filesystem_size_bytes{job="node-exporter",mountpoint="/",fstype!~"tmpfs|overlay"} < 0.15
+            node_filesystem_avail_bytes{job="node-exporter",mountpoint="/var/lib",fstype="zfs"} < 20 * 1024 * 1024 * 1024
           for: 10m
           labels:
             severity: warning
           annotations:
-            summary: Root disk below 15% free on {{ $labels.instance }}
+            summary: Menos de 20 GiB livres no rpool de {{ $labels.instance }}
             description: >-
-              {{ $value | humanizePercentage }} free. Kubelet evicts pods below 5%;
-              check /data/downloads and /data/switch/conversion-tmp.
+              {{ $value | humanize1024 }}B livres para o rpool (já sem as reservas). O kubelet
+              despeja pods quando o disco do nó enche; apague snapshots antigos
+              (zfs list -t snapshot -o name,used -s used) ou reduza os datasets de k8s.
         - alert: KubeletDiskPressure
           expr: kube_node_status_condition{condition="DiskPressure",status="true"} == 1
           for: 1m

@@ -14,7 +14,7 @@ spec:
   valuesContent: |-
     grafana:
       podAnnotations:
-        gielinor.felipe/observability-config: blocky-dashboard
+        gielinor.felipe/observability-config: zfs-armazenamento-dashboard
       service:
         type: ClusterIP
       ingress:
@@ -141,6 +141,18 @@ spec:
             static_configs:
               - targets:
                   - 10.10.0.10:4000
+                labels:
+                  cluster: saradomin
+          # O zfs_exporter roda no host (services.prometheus.exporters.zfs no nix-config) e dá
+          # saúde, capacidade e datasets dos pools, snapshots e réplicas do sanoid/syncoid. O
+          # firewall do saradomin libera a porta 9134 só para a rede de pods. O exporter roda
+          # `zfs list` a cada coleta: intervalo de 1m, bem acima dos 8s de deadline dele.
+          - job_name: zfs-exporter
+            scrape_interval: 1m
+            scrape_timeout: 20s
+            static_configs:
+              - targets:
+                  - 10.10.0.10:9134
                 labels:
                   cluster: saradomin
         # 2026-11-29: requests no uso de 14 dias (p95 146m / 1185Mi, pico de memória 1624Mi); sem limite de CPU.
