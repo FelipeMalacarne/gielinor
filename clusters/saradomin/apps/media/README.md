@@ -33,14 +33,17 @@ it, the Recyclarr job skips the Seerr request defaults.
 `qbit-manage.yaml` is a CronJob (02:40, 10:40, and 18:40, America/Sao_Paulo) that keeps
 `/data/downloads` from growing. It mounts `media-library` at `/data`, the same path
 qBittorrent uses, so its paths match qBittorrent's save paths. It reaches the WebUI through the
-pod-subnet whitelist, with no credentials. Only `/data/downloads` is scanned; `/data/media` and
-`/data/switch` are never touched.
+pod-subnet whitelist, with no credentials. Only `/data/downloads` is scanned for orphans, but share-limit
+deletion follows each torrent's qBittorrent save path, so every category save path must stay under
+`/data/downloads`; a torrent saved in `/data/media` or `/data/switch` would lose its files.
 
 - Share limits, for every torrent: ratio 2.0 or 14 days of seeding, whichever comes first, then the
   torrent and its files are removed directly, with no recycle bin. Files imported into `/data/media`
   survive because they are hardlinks.
 - Torrents without hardlinks get the `noHL` tag; torrents with tracker errors get `issue`;
-  unregistered torrents are removed.
+  unregistered torrents are removed together with their content immediately, with no ratio or age
+  gate (only the 10-minute grace and the cap of 10 per tracker per run), in-progress torrents
+  included.
 - Orphans (files in `/data/downloads` that no torrent owns) move to `/data/downloads/orphaned_data`
   and are deleted after 7 days. `/data/downloads/incomplete` is excluded.
 - The config ships with `dry_run: True`: runs only log what they would do. Review a run, then set
