@@ -26,9 +26,10 @@ is staged.
 
 ## Certificate flow
 
-The cert-manager Helm release installs its CRDs. Once those CRDs are
-established, `make apply CLUSTER=saradomin` applies the dependent resources
-from `issuers/`:
+The cert-manager Helm release installs its CRDs. `make cert-manager-issuers`
+waits for those CRDs and the cert-manager Deployments, then applies the
+dependent resources from `issuers/`. `make apply CLUSTER=saradomin` and
+`make bootstrap-argocd CLUSTER=saradomin` both finish with it:
 
 - staging and production Cloudflare `ClusterIssuer` resources;
 - a production `Certificate` that writes `saradomin-wildcard-tls` in the
@@ -39,7 +40,8 @@ part of the Traefik HelmChart.
 
 The issuers and certificate are intentionally separate from the Helm release:
 Helm cannot render those custom resources in the same install that creates the
-cert-manager CRDs.
+cert-manager CRDs. Argo CD does not manage them either. Without them, Traefik
+serves `TRAEFIK DEFAULT CERT`.
 
 The previous `*.saradomin` compatibility names are not covered by a public
 certificate. Use the canonical `*.saradomin.ftm.dev.br` names for trusted HTTPS.

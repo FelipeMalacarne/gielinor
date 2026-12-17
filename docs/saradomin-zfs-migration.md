@@ -282,7 +282,8 @@ Siga só se nenhum `VAZIO` apareceu.
 
 ```sh
 render infrastructure/storage | kc apply -f -
-kc wait --for=create --timeout=10m crd/zfsvolumes.zfs.openebs.io crd/volumesnapshotclasses.snapshot.storage.k8s.io
+kc wait --for=create --timeout=10m crd/zfsvolumes.zfs.openebs.io
+kc wait --for=create --timeout=10m crd/volumesnapshotclasses.snapshot.storage.k8s.io
 render infrastructure/storage | kc apply -f -
 kc -n storage wait --for=create --timeout=10m daemonset/zfs-localpv-node
 kc -n storage rollout status daemonset/zfs-localpv-node --timeout=10m
@@ -292,6 +293,8 @@ ssh saradomin zfs list -o name,quota rpool/k8s media/k8s
 ```
 
 O primeiro `apply` falha na `VolumeSnapshotClass`, porque o CRD ainda não existe; o segundo passa.
+Cada `wait --for=create` leva um recurso só: com dois ou mais, o kubectl devolve `NotFound` na hora
+em vez de esperar.
 Siga só se o `ZFSNode` lista `rpool` e `media`, a `ssd` é `(default)` e o `zfs list` mostra o
 `rpool/k8s` com `quota` de 300G e o `media/k8s`. O `local-path` também
 aparece como padrão enquanto o K3s rodar o local-storage; os PVCs do repositório dizem a classe, e
@@ -367,9 +370,12 @@ O plugin precisa do cert-manager:
 ```sh
 render infrastructure/cert-manager | kc apply -f -
 render infrastructure/cnpg | kc apply -f -
-kc wait --for=create --timeout=10m crd/clusters.postgresql.cnpg.io crd/objectstores.barmancloud.cnpg.io crd/certificates.cert-manager.io
+kc wait --for=create --timeout=10m crd/clusters.postgresql.cnpg.io
+kc wait --for=create --timeout=10m crd/objectstores.barmancloud.cnpg.io
+kc wait --for=create --timeout=10m crd/certificates.cert-manager.io
 render infrastructure/cert-manager | kc apply -f -
-kc -n databases wait --for=create --timeout=10m deploy/cloudnative-pg deploy/plugin-barman-cloud
+kc -n databases wait --for=create --timeout=10m deploy/cloudnative-pg
+kc -n databases wait --for=create --timeout=10m deploy/plugin-barman-cloud
 kc -n databases rollout status deploy/cloudnative-pg --timeout=10m
 kc -n databases rollout status deploy/plugin-barman-cloud --timeout=10m
 # O mesa-db-secret, do role mesa, vem de apps/mesa, não de apps/postgres: sem ele o CNPG não
@@ -414,18 +420,26 @@ kube-prometheus-stack) ainda instalam. O alvo segue mesmo assim, e o `saradomin-
 faltou quando os CRDs existirem. Se o `saradomin-root` não ficar `Synced`, rode o mesmo comando de
 novo; ele é idempotente.
 
+Por último, o alvo roda o `make cert-manager-issuers`: os `ClusterIssuer` e o Certificate
+`saradomin-wildcard` de `infrastructure/cert-manager/issuers` ficam fora do Argo CD, e sem eles o
+Traefik serve o `TRAEFIK DEFAULT CERT`. O certificado leva uns 3 minutos para ficar `Ready`.
+
 Confira:
 
 ```sh
 kc -n argocd get application saradomin-root
+kc -n networking wait --for=condition=Ready --timeout=10m certificate/saradomin-wildcard
+openssl s_client -connect grafana.saradomin.ftm.dev.br:443 -servername grafana.saradomin.ftm.dev.br </dev/null 2>/dev/null |
+  openssl x509 -noout -issuer
 kc get pvc -A -o custom-columns=NS:.metadata.namespace,NAME:.metadata.name,CLASS:.spec.storageClassName,STATUS:.status.phase
 kc get pods -A | grep -v -E 'Running|Completed'
 ssh saradomin zfs list -r -o name,used,refquota,recordsize rpool/k8s media/k8s
 kc delete job -A -l gielinor.felipe/restore=fel-159
 ```
 
-Siga só se o `saradomin-root` fica `Synced` e `Healthy`, todo PVC está `Bound` numa das classes
-novas e nenhum pod está preso. Abra o Grafana (o histórico do Prometheus), o Home Assistant, o n8n
+Siga só se o `saradomin-root` fica `Synced` e `Healthy`, o `saradomin-wildcard` fica `Ready`, o
+`issuer` é o Let's Encrypt (`O=Let's Encrypt`), todo PVC está `Bound` numa das classes novas e
+nenhum pod está preso. Abra o Grafana (o histórico do Prometheus), o Home Assistant, o n8n
 (os workflows), o login do Zitadel, o lastro, o Jellyfin e o filebrowser. Depois o runbook segue na
 fase 5.
 
