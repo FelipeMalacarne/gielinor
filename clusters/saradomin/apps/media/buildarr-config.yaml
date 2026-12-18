@@ -42,6 +42,9 @@ data:
                 - /data/media/tv
               delete_unmanaged_root_folders: false
             download_clients:
+              # Falha de download vira blocklist + nova busca automática (já é o padrão; fixado para não regredir).
+              enable_completed_download_handling: true
+              redownload_failed: true
               delete_unmanaged: true
               definitions:
                 qBittorrent:

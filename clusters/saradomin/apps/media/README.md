@@ -46,12 +46,31 @@ deletion follows each torrent's qBittorrent save path, so every category save pa
   included.
 - Orphans (files in `/data/downloads` that no torrent owns) move to `/data/downloads/orphaned_data`
   and are deleted after 7 days. `/data/downloads/incomplete` is excluded.
-- The config ships with `dry_run: True`: runs only log what they would do. Review a run, then set
-  `dry_run: False` in the `qbit-manage-config` ConfigMap.
+- The config runs live (`dry_run: False`): deletions and moves are real. Set `dry_run: True` in the
+  `qbit-manage-config` ConfigMap to go back to logging only.
 
 Read a run's log with `kubectl -n media get jobs -l app.kubernetes.io/name=qbit-manage` and
 `kubectl -n media logs job/<job>`. Start one by hand with
 `kubectl -n media create job --from=cronjob/qbit-manage qbit-manage-manual`.
+
+## Blocking fake releases
+
+Fake releases ship a single executable instead of video. Three layers limit them:
+
+- qBittorrent's "Excluded file names" is on (`ExcludedFileNamesEnabled`,
+  `Session\ExcludedFileNames`, both in `[BitTorrent]` of `qbittorrent.yaml`): `.exe`, `.scr`, `.lnk`, `.bat`, `.cmd`, `.com`,
+  `.pif`, `.vbs`, `.js`, `.jar`, `.msi`, `.apk`, `.zipx`, `.arj` and similar are never written to disk.
+  The `seed-config` init container re-applies the keys on every start, because the ConfigMap only
+  seeds a new PVC.
+- Sonarr pins Completed Download Handling and "Redownload failed" in `buildarr-config.yaml`; Radarr has
+  both on, but its Buildarr plugin cannot manage them. A download marked failed is blocklisted and
+  searched again.
+- Prowlarr indexers are not managed by Buildarr. Uindex delivered all 10 fake releases seen so far
+  (10 of 44 Sonarr grabs, none imported); it was disabled by hand in the Prowlarr UI on 2026-12-17.
+
+Neither *arr fails a download whose only file is excluded or never imports, so a fake release still
+sits in the queue as `importPending` until someone marks it failed; a tool such as Cleanuparr would
+automate that.
 
 ## One-time host preparation
 

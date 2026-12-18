@@ -7,6 +7,8 @@ data:
     [BitTorrent]
     Session\Port=52457
     Session\UseRandomPort=false
+    ExcludedFileNamesEnabled=true
+    Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj
 
     [Preferences]
     WebUI\Address=*
@@ -52,6 +54,7 @@ spec:
     spec:
       nodeSelector:
         kubernetes.io/hostname: saradomin
+      # Nomes de arquivo excluídos (extensões perigosas): impõe a cada start, porque o seed só vale para PVC novo.
       initContainers:
         - name: seed-config
           image: busybox:1.37
@@ -74,6 +77,8 @@ spec:
                     printf '%s\n' "${line}" >> "${temporary}";
                     printf '%s\n' 'Session\Port=52457' >> "${temporary}";
                     printf '%s\n' 'Session\UseRandomPort=false' >> "${temporary}";
+                    printf '%s\n' 'ExcludedFileNamesEnabled=true' >> "${temporary}";
+                    printf '%s\n' 'Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj' >> "${temporary}";
                     bittorrent_found=true
                     ;;
                   '[Preferences]')
@@ -82,7 +87,7 @@ spec:
                     printf '%s\n' 'WebUI\AuthSubnetWhitelistEnabled=true' >> "${temporary}";
                     preferences_found=true
                     ;;
-                  'Session\Port='*|'Session\UseRandomPort='*|'WebUI\AuthSubnetWhitelist='*|'WebUI\AuthSubnetWhitelistEnabled='*) ;;
+                  'Session\Port='*|'Session\UseRandomPort='*|'Session\ExcludedFileNames='*|'ExcludedFileNamesEnabled='*|'WebUI\AuthSubnetWhitelist='*|'WebUI\AuthSubnetWhitelistEnabled='*) ;;
                   *)
                     printf '%s\n' "${line}" >> "${temporary}"
                     ;;
@@ -92,6 +97,8 @@ spec:
                 printf '%s\n' '[BitTorrent]' >> "${temporary}";
                 printf '%s\n' 'Session\Port=52457' >> "${temporary}";
                 printf '%s\n' 'Session\UseRandomPort=false' >> "${temporary}";
+                printf '%s\n' 'ExcludedFileNamesEnabled=true' >> "${temporary}";
+                printf '%s\n' 'Session\ExcludedFileNames=*.exe,*.scr,*.lnk,*.bat,*.cmd,*.com,*.pif,*.vbs,*.vbe,*.js,*.jse,*.wsf,*.wsh,*.ps1,*.hta,*.jar,*.msi,*.dll,*.apk,*.zipx,*.arj' >> "${temporary}";
               fi;
               if [ "${preferences_found}" != true ]; then
                 printf '%s\n' '[Preferences]' >> "${temporary}";
