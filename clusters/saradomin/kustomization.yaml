@@ -19,6 +19,9 @@ resources:
   # Object storage S3 de uso geral (RustFS), console só pela LAN e pelo tailnet:
   # infrastructure/rustfs/README.md.
   - infrastructure/rustfs
+  # Runners do GitHub Actions (ARC) do mapa-do-acerto, `runs-on: saradomin`:
+  # infrastructure/actions-runner-controller/README.md.
+  - infrastructure/actions-runner-controller
   - apps/postgres
   # - apps/openclaw
   - apps/media

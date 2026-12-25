@@ -1,0 +1,116 @@
+# O scale set `saradomin`: os workflows o pedem com `runs-on: saradomin`. Um runner por vez, criado
+# quando chega um job e apagado ao fim dele (ephemeral). O pod é o template do containerMode dind
+# do chart, escrito por extenso para fixar as imagens e pôr limites; o chart não junta os dois.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: arc-runners-saradomin
+  namespace: arc-runners
+spec:
+  chart: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set
+  version: 0.15.1
+  targetNamespace: arc-runners
+  createNamespace: false
+  valuesContent: |-
+    runnerScaleSetName: saradomin
+    githubConfigUrl: https://github.com/FelipeMalacarne/mapa-do-acerto
+    # A GitHub App arc-saradomin (secrets.yaml, SOPS): github_app_id,
+    # github_app_installation_id e github_app_private_key.
+    githubConfigSecret: arc-github-app
+    controllerServiceAccount:
+      namespace: arc-systems
+      # O fullnameOverride do controller.yaml.
+      name: arc-controller
+    minRunners: 0
+    # O N95 tem 4 núcleos e 16 GB, dois terços já pedidos pelo resto do cluster.
+    maxRunners: 1
+    listenerTemplate:
+      spec:
+        containers:
+          - name: listener
+            resources:
+              requests:
+                cpu: 10m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
+    template:
+      spec:
+        initContainers:
+          - name: init-dind-externals
+            image: ghcr.io/actions/actions-runner:2.339.1
+            command: ["cp", "-r", "/home/runner/externals/.", "/home/runner/tmpDir/"]
+            volumeMounts:
+              - name: dind-externals
+                mountPath: /home/runner/tmpDir
+          # Sidecar nativo (restartPolicy: Always): o dockerd dos `services:` e do buildx.
+          - name: dind
+            image: docker:29.10.2-dind
+            args:
+              - dockerd
+              - --host=unix:///var/run/docker.sock
+              - --group=$(DOCKER_GROUP_GID)
+            env:
+              - name: DOCKER_GROUP_GID
+                value: "123"
+            securityContext:
+              privileged: true
+            restartPolicy: Always
+            startupProbe:
+              exec:
+                command: ["docker", "info"]
+              initialDelaySeconds: 0
+              failureThreshold: 24
+              periodSeconds: 5
+            # O Postgres dos testes roda aqui dentro, em tmpfs (conta na memória deste container).
+            resources:
+              requests:
+                cpu: 250m
+                memory: 512Mi
+              limits:
+                memory: 3Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: dind-sock
+                mountPath: /var/run
+              - name: dind-externals
+                mountPath: /home/runner/externals
+              - name: dind-storage
+                mountPath: /var/lib/docker
+        containers:
+          - name: runner
+            image: ghcr.io/actions/actions-runner:2.339.1
+            # A imagem não traz o xz, e o instalador do Nix (cachix/install-nix-action) precisa dele.
+            command:
+              - /bin/bash
+              - -c
+              - sudo apt-get update -qq && sudo apt-get install -y -qq xz-utils && exec /home/runner/run.sh
+            env:
+              - name: DOCKER_HOST
+                value: unix:///var/run/docker.sock
+              - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
+                value: "120"
+            # Sem limite de CPU, como o resto do cluster; o go build e o golangci-lint pedem memória.
+            resources:
+              requests:
+                cpu: "1"
+                memory: 2Gi
+              limits:
+                memory: 5Gi
+            volumeMounts:
+              - name: work
+                mountPath: /home/runner/_work
+              - name: dind-sock
+                mountPath: /var/run
+        volumes:
+          - name: work
+            emptyDir:
+              sizeLimit: 20Gi
+          - name: dind-sock
+            emptyDir: {}
+          - name: dind-externals
+            emptyDir: {}
+          - name: dind-storage
+            emptyDir:
+              sizeLimit: 20Gi

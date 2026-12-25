@@ -1,0 +1,20 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: arc-controller
+  namespace: arc-systems
+spec:
+  chart: oci://ghcr.io/actions/actions-runner-controller-charts/gha-runner-scale-set-controller
+  # Mesma versão do chart do scale set (runners.yaml): os dois sobem juntos.
+  version: 0.15.1
+  targetNamespace: arc-systems
+  createNamespace: false
+  valuesContent: |-
+    fullnameOverride: arc-controller
+    # Sem medição ainda: o controller é um Go pequeno que só observa os CRDs do ARC.
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
