@@ -13,6 +13,11 @@ spec:
   createNamespace: false
   valuesContent: |-
     runnerScaleSetName: saradomin
+    # O rótulo que os workflows pedem (`runs-on: mapa-ci`), o mesmo do runner do zaros
+    # (nix-config): o job vai para o que estiver livre, e o saradomin cobre quando o zaros está
+    # desligado.
+    scaleSetLabels:
+      - mapa-ci
     githubConfigUrl: https://github.com/FelipeMalacarne/mapa-do-acerto
     # A GitHub App arc-saradomin (secrets.yaml, SOPS): github_app_id,
     # github_app_installation_id e github_app_private_key.
@@ -65,9 +70,10 @@ spec:
             # O Postgres dos testes roda aqui dentro, em tmpfs (conta na memória deste container).
             resources:
               requests:
-                cpu: 250m
+                cpu: 100m
                 memory: 512Mi
               limits:
+                cpu: "1"
                 memory: 3Gi
             volumeMounts:
               - name: work
@@ -91,12 +97,15 @@ spec:
                 value: unix:///var/run/docker.sock
               - name: RUNNER_WAIT_FOR_DOCKER_IN_SECONDS
                 value: "120"
-            # Sem limite de CPU, como o resto do cluster; o go build e o golangci-lint pedem memória.
+            # Limite de CPU, ao contrário do resto do cluster: sem ele o go build tomou os 4 núcleos
+            # (load 29 em 2026-12-25). O Go lê o limite do cgroup e compila com 2 workers. O
+            # request baixo deixa os serviços da casa ganharem a disputa pelo resto.
             resources:
               requests:
-                cpu: "1"
+                cpu: 500m
                 memory: 2Gi
               limits:
+                cpu: "2"
                 memory: 5Gi
             volumeMounts:
               - name: work

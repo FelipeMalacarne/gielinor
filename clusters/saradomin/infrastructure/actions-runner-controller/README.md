@@ -2,7 +2,8 @@
 
 Os jobs do `FelipeMalacarne/mapa-do-acerto` rodam aqui, pelo
 [actions-runner-controller](https://github.com/actions/actions-runner-controller) no modo scale
-set. Os workflows pedem o runner com `runs-on: saradomin`.
+set. Os workflows pedem `runs-on: mapa-ci`, o rótulo deste scale set e do runner do zaros
+(nix-config): o job vai para o que estiver livre, e este cobre quando o zaros está desligado.
 
 ## Por que
 
@@ -29,8 +30,14 @@ rodou nele (Nix, o Postgres de `services:`, o cache do Actions).
 ## Limites
 
 Um runner por vez: o N95 tem 4 núcleos e 16 GB, dois terços já pedidos pelo resto do cluster. Os
-jobs de um workflow entram na fila um atrás do outro. O runner pede 1 CPU e 2 GiB (limite 5 GiB);
-o dind pede 512 MiB (limite 3 GiB, que inclui o Postgres em tmpfs dos testes).
+jobs de um workflow entram na fila um atrás do outro. O runner pede 500m e 2 GiB (limite 2 CPU e
+5 GiB); o dind pede 100m e 512 MiB (limite 1 CPU e 3 GiB, que inclui o Postgres em tmpfs dos
+testes).
+
+O limite de CPU existe porque, sem ele, o primeiro `go lint` tomou o nó (2026-12-25): o `compile`
+em 2,1 núcleos e o `arc_prune` do ZFS em mais 1, com load 29 e 87% de pressão de CPU. O
+`arc_prune` vem do Nix: cada pod desempacota o store inteiro num disco ZFS. Por isso o saradomin
+é a reserva, e o runner do zaros, com o Nix do próprio host, é o principal.
 
 Cada pod começa com o `/nix` vazio e baixa o devShell do cache.nixos.org. Se isso pesar, o próximo
 passo é um volume para o `/nix` ou uma imagem com o Nix dentro.
