@@ -8,23 +8,6 @@ metadata:
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: arc-systems
-  labels:
-    app.kubernetes.io/part-of: infrastructure
----
-# O runner do GitHub Actions é privileged (Docker-in-Docker):
-# infrastructure/actions-runner-controller/README.md.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: arc-runners
-  labels:
-    app.kubernetes.io/part-of: infrastructure
-    pod-security.kubernetes.io/enforce: privileged
----
-apiVersion: v1
-kind: Namespace
-metadata:
   name: observability
   labels:
     app.kubernetes.io/part-of: infrastructure
