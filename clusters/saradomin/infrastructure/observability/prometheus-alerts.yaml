@@ -5202,34 +5202,6 @@ data:
                   refId: firing
                   type: math
                   expression: is_number($query) || is_nan($query) || is_inf($query)
-          - uid: prom-f0c55d2ea14386f3
-            title: SmartSelfTestFailed
-            condition: firing
-            for: 0s
-            noDataState: OK
-            execErrState: KeepLast
-            labels:
-              severity: warning
-            annotations:
-              summary: Autoteste SMART de {{ $labels.device }} falhou
-              description: O log de autotestes de {{ $labels.device }} ganhou um teste com erro nos últimos 7 dias. Veja smartctl -l selftest /dev/{{ $labels.device }} no host.
-            data:
-              - refId: query
-                relativeTimeRange:
-                  from: 600
-                  to: 0
-                datasourceUid: prometheus
-                model:
-                  refId: query
-                  expr: delta(smartctl_device_self_test_log_error_count{job="smartctl-exporter"}[7d]) > 0
-                  instant: true
-                  range: false
-              - refId: firing
-                datasourceUid: __expr__
-                model:
-                  refId: firing
-                  type: math
-                  expression: is_number($query) || is_nan($query) || is_inf($query)
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -5421,3 +5393,5 @@ data:
     deleteRules:
       - orgId: 1
         uid: prom-5d910b527510d171
+      - orgId: 1
+        uid: prom-f0c55d2ea14386f3

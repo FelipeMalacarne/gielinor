@@ -103,19 +103,6 @@ spec:
             description: >-
               {{ $value }} °C em {{ $labels.device }} há mais de 15 minutos. Acima disso o SSD
               reduz a velocidade e envelhece mais rápido; confira a ventilação do mini PC.
-        # error_count_total é o número de testes com erro no log do disco, que guarda os últimos
-        # 21. Um teste ruim antigo ficaria disparando até sair do log, então só conta quando o
-        # número sobe: o alerta dura 7 dias depois de um novo teste falhar.
-        - alert: SmartSelfTestFailed
-          expr: |
-            delta(smartctl_device_self_test_log_error_count{job="smartctl-exporter"}[7d]) > 0
-          labels:
-            severity: warning
-          annotations:
-            summary: Autoteste SMART de {{ $labels.device }} falhou
-            description: >-
-              O log de autotestes de {{ $labels.device }} ganhou um teste com erro nos últimos
-              7 dias. Veja smartctl -l selftest /dev/{{ $labels.device }} no host.
     - name: zfs-health
       rules:
         # O textfile do zpool status vem de um timer no host a cada 5 minutos. 30 minutos

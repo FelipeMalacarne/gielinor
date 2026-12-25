@@ -3213,18 +3213,6 @@ data:
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Idade da coleta"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "s"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Desde o scrub"
                 },
                 "properties": [
@@ -3283,18 +3271,6 @@ data:
               "format": "table",
               "instant": true,
               "range": false
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "prometheus"
-              },
-              "editorMode": "code",
-              "expr": "time() - max(zpool_status_collected_timestamp_seconds{job=\"node-exporter\",cluster=\"saradomin\"})",
-              "refId": "D",
-              "format": "table",
-              "instant": true,
-              "range": false
             }
           ],
           "title": "Pools: erros e scrub",
@@ -3313,22 +3289,19 @@ data:
                   "Time 1": true,
                   "Time 2": true,
                   "Time 3": true,
-                  "Time 4": true,
                   "Time": true
                 },
                 "indexByName": {
                   "pool": 0,
                   "Value #A": 1,
                   "Value #B": 2,
-                  "Value #C": 3,
-                  "Value #D": 4
+                  "Value #C": 3
                 },
                 "renameByName": {
                   "pool": "Pool",
                   "Value #A": "Erros de dados",
                   "Value #B": "Erros do scrub",
-                  "Value #C": "Desde o scrub",
-                  "Value #D": "Idade da coleta"
+                  "Value #C": "Desde o scrub"
                 }
               }
             }
