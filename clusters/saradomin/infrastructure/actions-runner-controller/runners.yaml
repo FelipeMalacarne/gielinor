@@ -12,12 +12,10 @@ spec:
   targetNamespace: arc-runners
   createNamespace: false
   valuesContent: |-
+    # Os workflows o pedem pelo nome, quando a variável CI_RUNNER do mapa-do-acerto é
+    # `saradomin`. Sem rótulo em comum com os runners do zaros: com ele, disputaria os jobs que
+    # sobram na fila mesmo com o zaros livre.
     runnerScaleSetName: saradomin
-    # O rótulo que os workflows pedem (`runs-on: mapa-ci`), o mesmo do runner do zaros
-    # (nix-config): o job vai para o que estiver livre, e o saradomin cobre quando o zaros está
-    # desligado.
-    scaleSetLabels:
-      - mapa-ci
     githubConfigUrl: https://github.com/FelipeMalacarne/mapa-do-acerto
     # A GitHub App arc-saradomin (secrets.yaml, SOPS): github_app_id,
     # github_app_installation_id e github_app_private_key.
