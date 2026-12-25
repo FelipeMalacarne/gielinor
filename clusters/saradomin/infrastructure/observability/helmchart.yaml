@@ -14,7 +14,7 @@ spec:
   valuesContent: |-
     grafana:
       podAnnotations:
-        gielinor.felipe/observability-config: zfs-armazenamento-dashboard
+        gielinor.felipe/observability-config: disk-health-alerts
       service:
         type: ClusterIP
       ingress:
@@ -155,6 +155,17 @@ spec:
                   - 10.10.0.10:9134
                 labels:
                   cluster: saradomin
+          # O smartctl_exporter roda no host (services.prometheus.exporters.smartctl no nix-config) e
+          # dá saúde, atributos e temperatura SMART do SSD SATA e do HD USB de mídia. O firewall do
+          # saradomin libera a porta 9633 só para a rede de pods.
+          - job_name: smartctl-exporter
+            scrape_interval: 1m
+            scrape_timeout: 20s
+            static_configs:
+              - targets:
+                  - 10.10.0.10:9633
+                labels:
+                  cluster: saradomin
         # 2026-11-29: requests no uso de 14 dias (p95 146m / 1185Mi, pico de memória 1624Mi); sem limite de CPU.
         resources:
           requests:
@@ -194,6 +205,9 @@ spec:
     prometheus-node-exporter:
       extraArgs:
         - --collector.rapl
+        # O host escreve o zpool status (zpool_status_*) neste diretório a cada 5 minutos;
+        # a raiz do host já está montada em /host/root.
+        - --collector.textfile.directory=/host/root/var/lib/node-exporter-textfile
       securityContext:
         runAsUser: 0
         runAsGroup: 0

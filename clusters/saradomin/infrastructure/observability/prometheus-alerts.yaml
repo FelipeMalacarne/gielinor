@@ -1,5 +1,5 @@
 # Gerado por prometheus-alerts.py a partir das regras do kube-prometheus-stack e de
-# disk-pressure-rules.yaml e zfs-rules.yaml. Não edite à mão: rode make prometheus-alerts.
+# disk-pressure-rules.yaml, zfs-rules.yaml e disk-health-rules.yaml. Não edite à mão: rode make prometheus-alerts.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -5012,6 +5012,332 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
+  name: prometheus-alerts-disk-smart
+  namespace: observability
+  labels:
+    grafana_alert: "1"
+data:
+  prometheus-disk-smart.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: disk-smart
+        folder: Prometheus
+        interval: 1m
+        rules:
+          - uid: prom-c8c5c6430753887a
+            title: SmartctlExporterDown
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: O exporter SMART do saradomin não responde
+              description: Sem as métricas SMART, nenhum alerta de saúde de disco avisa de nada. Veja o serviço prometheus-smartctl-exporter no host e a porta 9633.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: up{job="smartctl-exporter"} == 0 or absent(up{job="smartctl-exporter"})
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-61bc53d42ddcd9b6
+            title: SmartHealthFailed
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: Disco {{ $labels.device }} reprovado no SMART
+              description: O SMART de {{ $labels.device }} acusa falha (veredito geral ou atributo pré-falha no limite). Faça backup agora e troque o disco. Veja smartctl -a /dev/{{ $labels.device }} no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    smartctl_device_smart_status{job="smartctl-exporter"} == 0
+                    or
+                    (floor(smartctl_device_smartctl_exit_status{job="smartctl-exporter"} / 8) % 2 == 1)
+                    or
+                    (floor(smartctl_device_smartctl_exit_status{job="smartctl-exporter"} / 16) % 2 == 1)
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-419c211ecde6a6b2
+            title: SmartBadSectors
+            condition: firing
+            for: 30m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Disco {{ $labels.device }} com setores ruins ({{ $labels.attribute_name }})
+              description: '{{ $labels.attribute_name }} = {{ $values.query.Value }} em {{ $labels.device }}. O disco encontrou setores que não consegue ler. Confira o backup e acompanhe o smartctl -a /dev/{{ $labels.device }}; se o número crescer, troque o disco.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: smartctl_device_attribute{job="smartctl-exporter",attribute_value_type="raw",attribute_name=~"Current_Pending_Sector|Offline_Uncorrectable"} > 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-b03e17130c2b49ba
+            title: SmartReallocatedIncreasing
+            condition: firing
+            for: 0s
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Disco {{ $labels.device }} está realocando setores ({{ $labels.attribute_name }})
+              description: '{{ $labels.attribute_name }} de {{ $labels.device }} subiu nas últimas 24h. Disco que realoca setores em sequência costuma estar no fim da vida; confira o backup e planeje a troca.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: increase(smartctl_device_attribute{job="smartctl-exporter",attribute_value_type="raw",attribute_name=~"Reallocated_Sector_Ct|Reallocated_Event_Count|Reallocate_NAND_Blk_Cnt|Runtime_Bad_Block"}[24h]) > 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-d30451ac884be988
+            title: SmartHddTemperatureHigh
+            condition: firing
+            for: 15m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: HD {{ $labels.device }} acima de 55 °C
+              description: '{{ $values.query.Value }} °C em {{ $labels.device }} há mais de 15 minutos; o limite de operação do HD é 55 °C. Melhore a ventilação ou mova o disco para longe de calor.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    smartctl_device_temperature{job="smartctl-exporter",temperature_type="current"} > 55
+                    and on (device) smartctl_device_rotation_rate{job="smartctl-exporter"} > 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-7cdb830926225ded
+            title: SmartSsdTemperatureHigh
+            condition: firing
+            for: 15m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: SSD {{ $labels.device }} acima de 70 °C
+              description: '{{ $values.query.Value }} °C em {{ $labels.device }} há mais de 15 minutos. Acima disso o SSD reduz a velocidade e envelhece mais rápido; confira a ventilação do mini PC.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    smartctl_device_temperature{job="smartctl-exporter",temperature_type="current"} > 70
+                    unless on (device) smartctl_device_rotation_rate{job="smartctl-exporter"}
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-alerts-zfs-health
+  namespace: observability
+  labels:
+    grafana_alert: "1"
+data:
+  prometheus-zfs-health.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: zfs-health
+        folder: Prometheus
+        interval: 1m
+        rules:
+          - uid: prom-953593863e1d8315
+            title: ZpoolStatusTextfileStale
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: O zpool status do saradomin não é atualizado
+              description: A coleta do zpool status no host parou ou o node-exporter não lê o textfile (/var/lib/node-exporter-textfile). Sem ela, os alertas de erro de vdev, de dados e de scrub não avisam de nada. Veja o timer e o serviço de coleta no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: |-
+                    (time() - max(zpool_status_collected_timestamp_seconds{job="node-exporter",cluster="saradomin"}) > 1800)
+                    or
+                    absent(zpool_status_collected_timestamp_seconds{job="node-exporter",cluster="saradomin"})
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-83a3df16f7bd670d
+            title: ZfsVdevErrors
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: Erros de {{ $labels.type }} em {{ $labels.vdev }} (pool {{ $labels.pool }})
+              description: '{{ $values.query.Value }} erros de {{ $labels.type }} no vdev {{ $labels.vdev }} do pool {{ $labels.pool }}. Rode zpool status -v {{ $labels.pool }} no host, confira o SMART do disco e, passada a causa, zpool clear {{ $labels.pool }}.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: zpool_status_vdev_errors{job="node-exporter",cluster="saradomin"} > 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-a103d3dac3ca7f85
+            title: ZfsDataErrors
+            condition: firing
+            for: 5m
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: critical
+            annotations:
+              summary: Pool {{ $labels.pool }} com erros de dados permanentes
+              description: '{{ $values.query.Value }} arquivos com erro sem reparo no pool {{ $labels.pool }}. Rode zpool status -v {{ $labels.pool }} para ver quais e restaure do snapshot ou da réplica.'
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: zpool_status_data_errors{job="node-exporter",cluster="saradomin"} > 0
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+          - uid: prom-02d88d817e63eee5
+            title: ZfsScrubStale
+            condition: firing
+            for: 1h
+            noDataState: OK
+            execErrState: KeepLast
+            labels:
+              severity: warning
+            annotations:
+              summary: Pool {{ $labels.pool }} sem scrub completo há mais de 40 dias
+              description: O último scrub de {{ $labels.pool }} terminou há {{ $values.query.Value | humanizeDuration }}. O agendado é no dia 1 de cada mês. Veja zpool status {{ $labels.pool }} e o serviço de scrub no host.
+            data:
+              - refId: query
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  refId: query
+                  expr: time() - zpool_status_scrub_end_timestamp_seconds{job="node-exporter",cluster="saradomin"} > 40 * 86400
+                  instant: true
+                  range: false
+              - refId: firing
+                datasourceUid: __expr__
+                model:
+                  refId: firing
+                  type: math
+                  expression: is_number($query) || is_nan($query) || is_inf($query)
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
   name: prometheus-alerts-prometheus-datasource
   namespace: observability
   labels:
@@ -5067,3 +5393,5 @@ data:
     deleteRules:
       - orgId: 1
         uid: prom-5d910b527510d171
+      - orgId: 1
+        uid: prom-f0c55d2ea14386f3

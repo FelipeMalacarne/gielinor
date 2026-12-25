@@ -22,7 +22,7 @@ Este diretório é um componente do Kustomize, ligado e desligado inteiro em `..
    kubectl --context=saradomin -n databases get backups
    ```
 
-   `ContinuousArchiving` deve estar `True` e o backup em `completed`. No bucket aparece `postgres-main-v2/wals/` e `postgres-main-v2/base/`. A pasta `postgres-main/` é do cluster de antes do reinstall da FEL-159, com outro system ID: o plugin não a apaga mais, e a retenção de 30 dias não vale para ela.
+   `ContinuousArchiving` deve estar `True` e o backup em `completed`. No bucket aparece `postgres-main-v2/wals/` e `postgres-main-v2/base/`. A pasta `postgres-main/` é do cluster de antes do reinstall da FEL-159, com outro system ID: o plugin não a apaga mais, e a retenção de 30 dias não vale para ela. Uma regra de ciclo de vida do R2, `expire-postgres-main-pre-reinstall` (prefixo `postgres-main/`, criada no painel ou na API da Cloudflare, não no Terraform), apaga a pasta em 2027-01-08.
 
 O plugin precisa estar rodando antes do passo 4: `kubectl --context=saradomin -n databases rollout status deploy/plugin-barman-cloud`. Ele sobe sozinho com `infrastructure/cnpg`.
 

@@ -3,10 +3,9 @@
 regras do Grafana Alerting, que avisam pela política de notificação do Grafana.
 
 Lê as regras do kube-prometheus-stack renderizando o chart na versão e com os values
-de helmchart.yaml, mais as de RULE_FILES (disk-pressure-rules.yaml e zfs-rules.yaml).
-Entram as de severity critical ou warning. Rode `make prometheus-alerts` ao mudar o
-chart, os values ou um dos RULE_FILES; `make prometheus-alerts-check` falha se o
-arquivo divergir.
+de helmchart.yaml, mais as de RULE_FILES (disk-pressure-rules.yaml, zfs-rules.yaml e disk-health-rules.yaml). Entram
+as de severity critical ou warning. Rode `make prometheus-alerts` ao mudar o chart, os
+values ou um dos RULE_FILES; `make prometheus-alerts-check` falha se o arquivo divergir.
 
 Requer helm, yq (mikefarah) e acesso ao repositório do chart.
 """
@@ -20,13 +19,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "prometheus-alerts.yaml"
-RULE_FILES = ["disk-pressure-rules.yaml", "zfs-rules.yaml"]
+RULE_FILES = ["disk-pressure-rules.yaml", "zfs-rules.yaml", "disk-health-rules.yaml"]
 SEVERITIES = {"critical", "warning"}
 FOLDER = "Prometheus"
 DATASOURCE_UID = "prometheus"
 HEADER = (
     "# Gerado por prometheus-alerts.py a partir das regras do kube-prometheus-stack e de\n"
-    "# disk-pressure-rules.yaml e zfs-rules.yaml. Não edite à mão: rode make prometheus-alerts.\n"
+    "# disk-pressure-rules.yaml, zfs-rules.yaml e disk-health-rules.yaml. Não edite à mão: rode make prometheus-alerts.\n"
 )
 
 # Nas regras do Grafana, $value é o texto de toda a avaliação; o número da consulta,
