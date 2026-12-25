@@ -2,8 +2,12 @@
 
 Os jobs do `FelipeMalacarne/mapa-do-acerto` rodam aqui, pelo
 [actions-runner-controller](https://github.com/actions/actions-runner-controller) no modo scale
-set. Os workflows pedem `runs-on: mapa-ci`, o rótulo deste scale set e do runner do zaros
-(nix-config): o job vai para o que estiver livre, e este cobre quando o zaros está desligado.
+set: é a reserva dos runners do zaros (nix-config, rótulo `mapa-ci`). Os workflows rodam aqui
+quando a variável do repositório manda (`gh variable set CI_RUNNER --body saradomin`; volta com
+`gh variable delete CI_RUNNER`). Sem a variável, este scale set não recebe job.
+
+Parado, o controller e o listener somam ~40 MiB e quase nada de CPU (medido em 2026-12-25), e não
+há pod de runner.
 
 ## Por que
 
