@@ -1,0 +1,175 @@
+# O Grafana avisa por estas regras via prometheus-alerts.yaml: mudou aqui, rode make prometheus-alerts.
+# Duas fontes, as duas no host saradomin (nix-config):
+#  - smartctl_exporter (job smartctl-exporter, helmchart.yaml): SMART do SSD SATA (sda) e do
+#    HD USB de mídia (sdb). Rótulo device = nome do disco; temperature_type="current";
+#    attribute_value_type = value | worst | thresh | raw.
+#  - textfile do zpool status, lido pelo node-exporter do saradomin (collector.textfile.directory
+#    em helmchart.yaml): zpool_status_* escrito a cada 5 minutos.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: disk-health
+  namespace: observability
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: disk-smart
+      rules:
+        # O exporter para de responder, ou o Prometheus nunca o encontrou: nenhum alerta SMART
+        # consegue disparar.
+        - alert: SmartctlExporterDown
+          expr: |
+            up{job="smartctl-exporter"} == 0 or absent(up{job="smartctl-exporter"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: O exporter SMART do saradomin não responde
+            description: >-
+              Sem as métricas SMART, nenhum alerta de saúde de disco avisa de nada. Veja o
+              serviço prometheus-smartctl-exporter no host e a porta 9633.
+        # smart_status é o veredito geral do disco (passed: 1 passa, 0 falha). Os bits 3 e 4 do
+        # exit status do smartctl (8 e 16: "DISK FAILING" e atributo pré-falha no limite) cobrem
+        # o disco que não informa o veredito, por exemplo atrás de uma ponte USB.
+        - alert: SmartHealthFailed
+          expr: |
+            smartctl_device_smart_status{job="smartctl-exporter"} == 0
+            or
+            (floor(smartctl_device_smartctl_exit_status{job="smartctl-exporter"} / 8) % 2 == 1)
+            or
+            (floor(smartctl_device_smartctl_exit_status{job="smartctl-exporter"} / 16) % 2 == 1)
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Disco {{ $labels.device }} reprovado no SMART
+            description: >-
+              O SMART de {{ $labels.device }} acusa falha (veredito geral ou atributo pré-falha
+              no limite). Faça backup agora e troque o disco. Veja smartctl -a /dev/{{ $labels.device }}
+              no host.
+        # Setor pendente é leitura que o disco não conseguiu recuperar; offline uncorrectable é
+        # setor que falhou na varredura offline. Um setor pendente pode sumir quando o disco o
+        # reescreve, então a regra espera 30 minutos antes de avisar.
+        - alert: SmartBadSectors
+          expr: |
+            smartctl_device_attribute{job="smartctl-exporter",attribute_value_type="raw",attribute_name=~"Current_Pending_Sector|Offline_Uncorrectable"} > 0
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: Disco {{ $labels.device }} com setores ruins ({{ $labels.attribute_name }})
+            description: >-
+              {{ $labels.attribute_name }} = {{ $value }} em {{ $labels.device }}. O disco
+              encontrou setores que não consegue ler. Confira o backup e acompanhe o
+              smartctl -a /dev/{{ $labels.device }}; se o número crescer, troque o disco.
+        # O contador de realocados só sobe. Alertar pelo valor absoluto avisaria para sempre
+        # sobre um disco estável com poucos setores realocados de fábrica; o increase em 24h
+        # avisa só enquanto cresce.
+        - alert: SmartReallocatedIncreasing
+          expr: |
+            increase(smartctl_device_attribute{job="smartctl-exporter",attribute_value_type="raw",attribute_name=~"Reallocated_Sector_Ct|Reallocated_Event_Count|Reallocate_NAND_Blk_Cnt|Runtime_Bad_Block"}[24h]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Disco {{ $labels.device }} está realocando setores ({{ $labels.attribute_name }})
+            description: >-
+              {{ $labels.attribute_name }} de {{ $labels.device }} subiu nas últimas 24h. Disco
+              que realoca setores em sequência costuma estar no fim da vida; confira o backup e
+              planeje a troca.
+        # O HD USB Toshiba opera de 5 a 55 °C. O SSD SATA aguenta mais; 70 °C já é
+        # estrangulamento. Só o HD informa rotation_rate, e é por ele que as duas faixas se separam.
+        - alert: SmartHddTemperatureHigh
+          expr: |
+            smartctl_device_temperature{job="smartctl-exporter",temperature_type="current"} > 55
+            and on (device) smartctl_device_rotation_rate{job="smartctl-exporter"} > 0
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: HD {{ $labels.device }} acima de 55 °C
+            description: >-
+              {{ $value }} °C em {{ $labels.device }} há mais de 15 minutos; o limite de operação
+              do HD é 55 °C. Melhore a ventilação ou mova o disco para longe de calor.
+        - alert: SmartSsdTemperatureHigh
+          expr: |
+            smartctl_device_temperature{job="smartctl-exporter",temperature_type="current"} > 70
+            unless on (device) smartctl_device_rotation_rate{job="smartctl-exporter"}
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: SSD {{ $labels.device }} acima de 70 °C
+            description: >-
+              {{ $value }} °C em {{ $labels.device }} há mais de 15 minutos. Acima disso o SSD
+              reduz a velocidade e envelhece mais rápido; confira a ventilação do mini PC.
+        # error_count_total é o número de testes com erro no log do disco, que guarda os últimos
+        # 21. Um teste ruim antigo ficaria disparando até sair do log, então só conta quando o
+        # número sobe: o alerta dura 7 dias depois de um novo teste falhar.
+        - alert: SmartSelfTestFailed
+          expr: |
+            delta(smartctl_device_self_test_log_error_count{job="smartctl-exporter"}[7d]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: Autoteste SMART de {{ $labels.device }} falhou
+            description: >-
+              O log de autotestes de {{ $labels.device }} ganhou um teste com erro nos últimos
+              7 dias. Veja smartctl -l selftest /dev/{{ $labels.device }} no host.
+    - name: zfs-health
+      rules:
+        # O textfile do zpool status vem de um timer no host a cada 5 minutos. 30 minutos
+        # sem atualização (ou sem a série) deixa os alertas de erro ZFS abaixo cegos.
+        - alert: ZpoolStatusTextfileStale
+          expr: |
+            (time() - max(zpool_status_collected_timestamp_seconds{job="node-exporter",cluster="saradomin"}) > 1800)
+            or
+            absent(zpool_status_collected_timestamp_seconds{job="node-exporter",cluster="saradomin"})
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: O zpool status do saradomin não é atualizado
+            description: >-
+              A coleta do zpool status no host parou ou o node-exporter não lê o textfile
+              (/var/lib/node-exporter-textfile). Sem ela, os alertas de erro de vdev, de dados
+              e de scrub não avisam de nada. Veja o timer e o serviço de coleta no host.
+        # Erros de leitura, escrita ou checksum no vdev: o disco está devolvendo dado ruim ou
+        # falhando. O contador fica até o zpool clear; é de propósito que o alerta fique.
+        - alert: ZfsVdevErrors
+          expr: zpool_status_vdev_errors{job="node-exporter",cluster="saradomin"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Erros de {{ $labels.type }} em {{ $labels.vdev }} (pool {{ $labels.pool }})
+            description: >-
+              {{ $value }} erros de {{ $labels.type }} no vdev {{ $labels.vdev }} do pool
+              {{ $labels.pool }}. Rode zpool status -v {{ $labels.pool }} no host, confira o
+              SMART do disco e, passada a causa, zpool clear {{ $labels.pool }}.
+        # Erro de dados é arquivo que o ZFS não consegue reconstruir.
+        - alert: ZfsDataErrors
+          expr: zpool_status_data_errors{job="node-exporter",cluster="saradomin"} > 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: Pool {{ $labels.pool }} com erros de dados permanentes
+            description: >-
+              {{ $value }} arquivos com erro sem reparo no pool {{ $labels.pool }}. Rode
+              zpool status -v {{ $labels.pool }} para ver quais e restaure do snapshot ou da
+              réplica.
+        # O scrub roda no dia 1 de cada mês. 40 dias sem terminar um é um mês e meio de folga.
+        # Pool sem scrub conta a partir da criação, então um pool novo não dispara no primeiro dia.
+        - alert: ZfsScrubStale
+          expr: |
+            time() - zpool_status_scrub_end_timestamp_seconds{job="node-exporter",cluster="saradomin"} > 40 * 86400
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: Pool {{ $labels.pool }} sem scrub completo há mais de 40 dias
+            description: >-
+              O último scrub de {{ $labels.pool }} terminou há {{ $value | humanizeDuration }}.
+              O agendado é no dia 1 de cada mês. Veja zpool status {{ $labels.pool }} e o
+              serviço de scrub no host.

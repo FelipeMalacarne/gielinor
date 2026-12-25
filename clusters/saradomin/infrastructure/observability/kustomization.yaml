@@ -25,6 +25,7 @@ resources:
   - telemetry-gateway.yaml
   - disk-pressure-rules.yaml
   - zfs-rules.yaml
+  - disk-health-rules.yaml
   - zfs-armazenamento-dashboard.yaml
   - prometheus-alerts.yaml
 
