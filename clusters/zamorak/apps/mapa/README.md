@@ -36,7 +36,9 @@ O MCP de admin responde em `https://mapa-mcp.ftm.dev.br/mcp`. O túnel e o DNS e
 `terraform/cloudflare/main.tf`, e o Ingress fica no repositório do mapa. Ele liga quando o
 `mapa-env` tem estas chaves:
 - `MCP_OIDC_AUDIENCE`: o project ID do projeto `mapa` no Zitadel;
-- `MCP_OIDC_SCOPES`: o escopo de audiência desse projeto.
+- `MCP_OIDC_SCOPES`: `openid offline_access` e o escopo de audiência desse projeto
+  (`urn:zitadel:iam:org:project:id:<ID>:aud`). Sem `offline_access`, o Zitadel não emite
+  refresh token, e o conector do claude.ai perde o login quando o access token vence.
 
 O issuer e a URL pública ficam no ConfigMap do overlay. Para desligar o MCP, apague
 `MCP_OIDC_AUDIENCE` e `MCP_SERVICE_TOKENS` juntos: com os tokens e sem a audiência, a API
