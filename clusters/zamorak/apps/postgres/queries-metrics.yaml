@@ -1,0 +1,62 @@
+# Tempo por query para o painel "Mapa do Acerto" do Grafana (seção Postgres). O exportador
+# do CNPG (porta 9187 do pod) roda a consulta abaixo quando o Alloy raspa, com a role
+# cnpg_metrics_exporter (pg_monitor, só leitura). O rótulo cnpg.io/reload faz a instância
+# reler este arquivo sem reiniciar.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-main-queries-metrics
+  labels:
+    cnpg.io/reload: ""
+data:
+  # Vira cnpg_pg_stat_statements_{calls,seconds_total,rows,blks_read}, por banco e query.
+  # - Só SELECT, INSERT, UPDATE, DELETE, MERGE e WITH: o pg_stat_statements troca as
+  #   constantes desses por $1, mas guarda um ALTER ROLE … PASSWORD com a senha, e o texto
+  #   daqui vai para o Prometheus.
+  # - As 200 de maior tempo acumulado limitam as séries (200 × 4).
+  # - A lista de colunas longa é cortada para o FROM caber no texto. O Postgres 18 já tira
+  #   o "-- name:" do sqlc; o nome aparece nos planos do log, achados pelo query_id.
+  queries: |
+    pg_stat_statements:
+      target_databases: ["mapa"]
+      query: |
+        SELECT datname, query_id, calls, seconds_total, rows, blks_read,
+               left(CASE WHEN strpos(txt, ' FROM ') > 80
+                         THEN left(txt, 60) || ' … ' || substr(txt, strpos(txt, ' FROM ') + 1)
+                         ELSE txt END, 300) AS query
+        FROM (
+          SELECT d.datname::text AS datname, s.queryid::text AS query_id,
+                 sum(s.calls)::float8 AS calls,
+                 sum(s.total_exec_time)::float8 / 1000 AS seconds_total,
+                 sum(s.rows)::float8 AS rows,
+                 sum(s.shared_blks_read)::float8 AS blks_read,
+                 btrim(regexp_replace(min(s.query), '\s+', ' ', 'g')) AS txt
+          FROM pg_stat_statements s
+          JOIN pg_catalog.pg_database d ON d.oid = s.dbid
+          WHERE s.query ~* '^\s*(select|insert|update|delete|merge|with)\M'
+          GROUP BY 1, 2
+          ORDER BY sum(s.total_exec_time) DESC
+          LIMIT 200
+        ) top
+      metrics:
+        - datname:
+            usage: LABEL
+            description: Banco
+        - query_id:
+            usage: LABEL
+            description: Identificador da query, o mesmo do log do Postgres
+        - calls:
+            usage: COUNTER
+            description: Execuções
+        - seconds_total:
+            usage: COUNTER
+            description: Tempo de execução acumulado, em segundos
+        - rows:
+            usage: COUNTER
+            description: Linhas devolvidas ou alteradas
+        - blks_read:
+            usage: COUNTER
+            description: Blocos de 8 kB lidos fora do shared_buffers
+        - query:
+            usage: LABEL
+            description: Texto normalizado, sem os valores

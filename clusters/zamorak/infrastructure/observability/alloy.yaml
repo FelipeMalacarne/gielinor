@@ -225,6 +225,51 @@ spec:
             forward_to      = [prometheus.remote_write.saradomin.receiver]
           }
 
+          // Tempo por query do postgres-main (apps/postgres/queries-metrics.yaml). O pod é do
+          // CNPG, então a descoberta é pelo rótulo dele, sem anotação prometheus.io. Só entram
+          // as métricas de query; as go_* e as do coletor do exportador ficam de fora.
+          discovery.kubernetes "postgres" {
+            role = "pod"
+            namespaces { names = ["databases"] }
+            selectors {
+              role  = "pod"
+              label = "cnpg.io/cluster=postgres-main,cnpg.io/podRole=instance"
+            }
+          }
+
+          discovery.relabel "postgres" {
+            targets = discovery.kubernetes.postgres.targets
+            rule {
+              source_labels = ["__meta_kubernetes_pod_container_port_number"]
+              regex         = "9187"
+              action        = "keep"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_namespace"]
+              target_label  = "namespace"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_name"]
+              target_label  = "pod"
+            }
+          }
+
+          prometheus.scrape "postgres" {
+            targets         = discovery.relabel.postgres.output
+            job_name        = "postgres"
+            scrape_interval = "60s"
+            forward_to      = [prometheus.relabel.postgres.receiver]
+          }
+
+          prometheus.relabel "postgres" {
+            forward_to = [prometheus.remote_write.saradomin.receiver]
+            rule {
+              source_labels = ["__name__"]
+              regex         = "cnpg_pg_stat_statements_.+"
+              action        = "keep"
+            }
+          }
+
           prometheus.scrape "alloy" {
             targets = [{ __address__ = "127.0.0.1:12345", instance = "zamorak" }]
             job_name        = "alloy"
