@@ -85,7 +85,8 @@ spec:
       # por chamada esconde quais parâmetros viram scan grande. O plano com BUFFERS das
       # chamadas acima de 100 ms vai para o log do pod. Com log_timing desligado o custo é
       # só contar linhas e buffers. Como no pg_stat_statements, o CNPG põe a biblioteca em
-      # shared_preload_libraries (pede restart). Tirar depois de coletar os planos.
+      # shared_preload_libraries (pede restart). A seção Postgres do painel "Mapa do Acerto"
+      # lista as queries lentas por estas linhas: sem o auto_explain ela fica vazia.
       auto_explain.log_min_duration: "100ms"
       auto_explain.log_analyze: "on"
       auto_explain.log_buffers: "on"
@@ -104,8 +105,14 @@ spec:
     limits:
       memory: 7Gi
 
+  # Métricas próprias (queries-metrics.yaml), raspadas pelo Alloy na 9187. As consultas
+  # padrão do CNPG ficam desligadas: nenhum painel as usa.
   monitoring:
     enablePodMonitor: false
+    disableDefaultQueries: true
+    customQueriesConfigMap:
+      - name: postgres-main-queries-metrics
+        key: queries
 
   storage:
     size: 10Gi

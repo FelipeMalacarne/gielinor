@@ -20,6 +20,8 @@ device (`tag:k8s`) to reach the gateway device (`tag:k8s`) on TCP port 80.
 - Container usage and volume statistics through kubelet/cAdvisor.
 - Pod, Deployment, StatefulSet, node and PVC state through kube-state-metrics.
 - API server, CoreDNS and Alloy's own metrics.
+- Time per query of `postgres-main` (`apps/postgres/queries-metrics.yaml`), from
+  the CNPG exporter on port 9187.
 - Pod logs from all namespaces through the Kubernetes logs API.
 - Opt-in application metrics for Pods annotated with `prometheus.io/scrape:
   "true"` and `prometheus.io/port: "<declared container port>"`. An optional

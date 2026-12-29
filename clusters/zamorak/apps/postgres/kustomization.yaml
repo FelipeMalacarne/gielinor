@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - cluster.yaml
   - databases.yaml
+  - queries-metrics.yaml
 
 generators:
   - ksops.yaml
