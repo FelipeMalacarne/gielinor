@@ -1631,7 +1631,7 @@ data:
           },
           "targets": [
             {
-              "expr": "sum by (db) (count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\" | __error__=\"\" [$__interval]))",
+              "expr": "sum by (db) (count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json db=\"record.database_name\" | __error__=\"\" [$__interval]))",
               "legendFormat": "{{db}}",
               "refId": "A"
             }
@@ -1675,12 +1675,12 @@ data:
           },
           "targets": [
             {
-              "expr": "max by (db) (max_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
+              "expr": "max by (db) (max_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
               "legendFormat": "máx {{db}}",
               "refId": "A"
             },
             {
-              "expr": "max by (db) (quantile_over_time(0.5, {cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
+              "expr": "max by (db) (quantile_over_time(0.5, {cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json db=\"record.database_name\", m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\" | unwrap dur_ms | __error__=\"\" [$__interval]))",
               "legendFormat": "p50 {{db}}",
               "refId": "B"
             }
@@ -1836,12 +1836,474 @@ data:
           "type": "timeseries"
         },
         {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Cada query com execuções acima de 100 ms no período, pelo auto_explain. Só as execuções lentas entram nas contas. Clique no nome para ver os planos embaixo.",
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ms",
+              "decimals": 1,
+              "custom": {
+                "align": "right"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Query"
+                },
+                "properties": [
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.minWidth",
+                    "value": 150
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Ver os planos",
+                        "url": "/d/mapa-do-acerto/mapa-do-acerto?${__url_time_range}&var-query=${__value.text}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Lentas"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 70
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "p95"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 85
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pior"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 85
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tempo total"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "gauge",
+                      "mode": "basic",
+                      "valueDisplayMode": "text"
+                    }
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 10,
+            "x": 0,
+            "y": 84
+          },
+          "id": 40,
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "Tempo total"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "sum by (query) (sum_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\\\\s+plan:\\\\s+Query Text: (?:-- name: )?(?P<query>[^\\\\n:]{0,79}[^\\\\n: ])\" | unwrap dur_ms | __error__=\"\" [$__range]))",
+              "instant": true,
+              "range": false,
+              "queryType": "instant",
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (query) (count_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\\\\s+plan:\\\\s+Query Text: (?:-- name: )?(?P<query>[^\\\\n:]{0,79}[^\\\\n: ])\" | __error__=\"\" [$__range]))",
+              "instant": true,
+              "range": false,
+              "queryType": "instant",
+              "refId": "B"
+            },
+            {
+              "expr": "quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\\\\s+plan:\\\\s+Query Text: (?:-- name: )?(?P<query>[^\\\\n:]{0,79}[^\\\\n: ])\" | unwrap dur_ms | __error__=\"\" [$__range]) by (query)",
+              "instant": true,
+              "range": false,
+              "queryType": "instant",
+              "refId": "C"
+            },
+            {
+              "expr": "max_over_time({cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json m=\"record.message\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\\\\s+plan:\\\\s+Query Text: (?:-- name: )?(?P<query>[^\\\\n:]{0,79}[^\\\\n: ])\" | unwrap dur_ms | __error__=\"\" [$__range]) by (query)",
+              "instant": true,
+              "range": false,
+              "queryType": "instant",
+              "refId": "D"
+            }
+          ],
+          "title": "Queries lentas (acima de 100 ms)",
+          "transformations": [
+            {
+              "id": "labelsToFields",
+              "options": {
+                "mode": "columns"
+              }
+            },
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "query": 0,
+                  "Value #A": 1,
+                  "Value #B": 2,
+                  "Value #C": 3,
+                  "Value #D": 4
+                },
+                "renameByName": {
+                  "query": "Query",
+                  "Value #A": "Tempo total",
+                  "Value #B": "Lentas",
+                  "Value #C": "p95",
+                  "Value #D": "Pior"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "description": "As 25 queries que mais tempo de execução somaram no período, contando também as rápidas (pg_stat_statements, todos os bancos do postgres-main). Clique na query para ver os planos embaixo, se alguma execução passou de 100 ms.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "custom": {
+                "align": "right"
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Query"
+                },
+                "properties": [
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.minWidth",
+                    "value": 260
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Ver os planos",
+                        "url": "/d/mapa-do-acerto/mapa-do-acerto?${__url_time_range}&var-query=${__data.fields.query_id}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "% do tempo"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "max",
+                    "value": 1
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "blue"
+                    }
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "gauge",
+                      "mode": "basic",
+                      "valueDisplayMode": "text"
+                    }
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 150
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Execuções"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 95
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Média"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 85
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Tempo total"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 105
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "query_id"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "h": 12,
+            "w": 14,
+            "x": 10,
+            "y": 84
+          },
+          "id": 41,
+          "options": {
+            "showHeader": true,
+            "cellHeight": "sm",
+            "sortBy": [
+              {
+                "desc": true,
+                "displayName": "% do tempo"
+              }
+            ]
+          },
+          "targets": [
+            {
+              "expr": "topk(25, sum by (query_id, query) (increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range])) > 0) / on () group_left () sum(increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range]))",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "A"
+            },
+            {
+              "expr": "sum by (query_id, query) (increase(cnpg_pg_stat_statements_calls{cluster=\"zamorak\"}[$__range])) and on (query_id) topk(25, sum by (query_id, query) (increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range])) > 0)",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "B"
+            },
+            {
+              "expr": "(sum by (query_id, query) (increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range])) / sum by (query_id, query) (increase(cnpg_pg_stat_statements_calls{cluster=\"zamorak\"}[$__range]))) and on (query_id) topk(25, sum by (query_id, query) (increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range])) > 0)",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "C"
+            },
+            {
+              "expr": "topk(25, sum by (query_id, query) (increase(cnpg_pg_stat_statements_seconds_total{cluster=\"zamorak\"}[$__range])) > 0)",
+              "format": "table",
+              "instant": true,
+              "range": false,
+              "refId": "D"
+            }
+          ],
+          "title": "Queries que mais ocupam o banco",
+          "transformations": [
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "query": 0,
+                  "Value #A": 1,
+                  "Value #B": 2,
+                  "Value #C": 3,
+                  "Value #D": 4,
+                  "query_id": 5
+                },
+                "renameByName": {
+                  "query": "Query",
+                  "Value #A": "% do tempo",
+                  "Value #B": "Execuções",
+                  "Value #C": "Média",
+                  "Value #D": "Tempo total"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Execuções acima de 100 ms, com os parâmetros e o plano. O campo Query lenta, no topo do painel, filtra pelo nome ou pelo query_id; vazio mostra todas.",
+          "gridPos": {
+            "h": 12,
+            "w": 24,
+            "x": 0,
+            "y": 96
+          },
+          "id": 42,
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "expr": "{cluster=\"zamorak\",namespace=\"databases\",container=\"postgres\"} |= \"duration: \" |= \"plan:\" | json m=\"record.message\", query_id=\"record.query_id\" | line_format \"{{.m}}\" | regexp \"^duration: (?P<dur_ms>[0-9.]+) ms\\\\s+plan:\\\\s+Query Text: (?:-- name: )?(?P<query>[^\\\\n:]{0,79}[^\\\\n: ])\" | query=~\"(?i).*${query:regex}.*\" or query_id=\"${query}\"",
+              "refId": "A"
+            }
+          ],
+          "title": "Planos das queries lentas",
+          "type": "logs"
+        },
+        {
           "collapsed": false,
           "gridPos": {
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 84
+            "y": 108
           },
           "id": 106,
           "panels": [],
@@ -1891,7 +2353,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 0,
-            "y": 85
+            "y": 109
           },
           "id": 31,
           "options": {
@@ -1984,7 +2446,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 8,
-            "y": 85
+            "y": 109
           },
           "id": 32,
           "options": {
@@ -2040,7 +2502,7 @@ data:
             "h": 8,
             "w": 8,
             "x": 16,
-            "y": 85
+            "y": 109
           },
           "id": 33,
           "interval": "5m",
@@ -2070,7 +2532,7 @@ data:
             "h": 1,
             "w": 24,
             "x": 0,
-            "y": 93
+            "y": 117
           },
           "id": 107,
           "panels": [],
@@ -2086,7 +2548,7 @@ data:
             "h": 11,
             "w": 12,
             "x": 0,
-            "y": 94
+            "y": 118
           },
           "id": 34,
           "options": {
@@ -2115,7 +2577,7 @@ data:
             "h": 11,
             "w": 12,
             "x": 12,
-            "y": 94
+            "y": 118
           },
           "id": 35,
           "options": {
@@ -2144,7 +2606,7 @@ data:
             "h": 11,
             "w": 12,
             "x": 0,
-            "y": 105
+            "y": 129
           },
           "id": 36,
           "options": {
@@ -2173,7 +2635,7 @@ data:
             "h": 11,
             "w": 12,
             "x": 12,
-            "y": 105
+            "y": 129
           },
           "id": 37,
           "options": {
@@ -2201,7 +2663,26 @@ data:
         "zamorak"
       ],
       "templating": {
-        "list": []
+        "list": [
+          {
+            "name": "query",
+            "label": "Query lenta",
+            "type": "textbox",
+            "query": "",
+            "current": {
+              "text": "",
+              "value": ""
+            },
+            "options": [
+              {
+                "selected": true,
+                "text": "",
+                "value": ""
+              }
+            ],
+            "description": "Filtra o quadro Planos das queries lentas, pelo nome ou pelo query_id."
+          }
+        ]
       },
       "time": {
         "from": "now-6h",
