@@ -800,7 +800,7 @@ data:
             "type": "loki",
             "uid": "loki"
           },
-          "description": "duration_ms dos logs do mapa-api: tempo dentro do processo, sem rede.",
+          "description": "duration_ms dos logs do mapa-api: tempo dentro do processo, sem rede. Sem o /mcp: o cliente MCP deixa um POST aberto à espera de avisos, cortado em 125 s, e isso não é latência. O tempo das chamadas está em Ferramentas do MCP mais lentas.",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -839,7 +839,7 @@ data:
           },
           "targets": [
             {
-              "expr": "max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)\" | unwrap duration_ms | __error__=\"\" [$__interval]))",
+              "expr": "max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)|[A-Z]+ /mcp\" | unwrap duration_ms | __error__=\"\" [$__interval]))",
               "legendFormat": "{{route}}",
               "refId": "A"
             }
@@ -878,7 +878,7 @@ data:
           },
           "gridPos": {
             "h": 9,
-            "w": 8,
+            "w": 6,
             "x": 0,
             "y": 32
           },
@@ -897,7 +897,7 @@ data:
           },
           "targets": [
             {
-              "expr": "topk(10, max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)\" | unwrap duration_ms | __error__=\"\" [$__range])))",
+              "expr": "topk(10, max by (route) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"http_request\" | json event=\"event\", route=\"route\", duration_ms=\"duration_ms\" | event=\"http_request\" and route!~\"GET /(readyz|healthz|livez)|[A-Z]+ /mcp\" | unwrap duration_ms | __error__=\"\" [$__range])))",
               "legendFormat": "{{route}}",
               "queryType": "instant",
               "refId": "A"
@@ -925,8 +925,8 @@ data:
           },
           "gridPos": {
             "h": 9,
-            "w": 8,
-            "x": 8,
+            "w": 6,
+            "x": 6,
             "y": 32
           },
           "id": 14,
@@ -974,8 +974,8 @@ data:
           },
           "gridPos": {
             "h": 9,
-            "w": 8,
-            "x": 16,
+            "w": 6,
+            "x": 12,
             "y": 32
           },
           "id": 15,
@@ -999,6 +999,66 @@ data:
           ],
           "title": "Respostas ≥ 400 da API por status",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "description": "Tempo de cada chamada de ferramenta, dos logs do mapa-api. Não conta a conexão que o cliente MCP deixa aberta.",
+          "fieldConfig": {
+            "defaults": {
+              "decimals": 0,
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "yellow",
+                    "value": 1000
+                  },
+                  {
+                    "color": "red",
+                    "value": 10000
+                  }
+                ]
+              },
+              "unit": "ms"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 9,
+            "w": 6,
+            "x": 18,
+            "y": 32
+          },
+          "id": 60,
+          "options": {
+            "displayMode": "basic",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true
+          },
+          "targets": [
+            {
+              "expr": "topk(10, max by (tool) (quantile_over_time(0.95, {cluster=\"zamorak\",namespace=\"mapa\",container=\"api\"} |= \"ferramenta do MCP\" | json tool=\"tool\", duration_ms=\"duration_ms\" | unwrap duration_ms | __error__=\"\" [$__range])))",
+              "legendFormat": "{{tool}}",
+              "queryType": "instant",
+              "refId": "A"
+            }
+          ],
+          "title": "Ferramentas do MCP mais lentas (p95 no período)",
+          "type": "bargauge"
         },
         {
           "collapsed": false,
